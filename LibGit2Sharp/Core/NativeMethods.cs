@@ -1,15 +1,19 @@
 using System;
 using System.IO;
-#if NET
-using System.Reflection;
-#endif
 using System.Runtime.CompilerServices;
 using System.Runtime.ConstrainedExecution;
 using System.Runtime.InteropServices;
 using LibGit2Sharp.Core.Handles;
+#if NET
+using System.Reflection;
+#endif
 
 // Restrict the set of directories where the native library is loaded from to safe directories.
-[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.SafeDirectories)]
+[assembly: DefaultDllImportSearchPaths(
+    DllImportSearchPath.AssemblyDirectory
+        | DllImportSearchPath.ApplicationDirectory
+        | DllImportSearchPath.SafeDirectories
+)]
 
 namespace LibGit2Sharp.Core
 {
@@ -41,7 +45,6 @@ namespace LibGit2Sharp.Core
                     if (nativeLibraryPath != null)
                     {
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-
                         {
                             LoadWindowsLibrary(nativeLibraryPath);
                         }
@@ -78,7 +81,11 @@ namespace LibGit2Sharp.Core
             return true;
         }
 
-        private static IntPtr ResolveDll(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+        private static IntPtr ResolveDll(
+            string libraryName,
+            Assembly assembly,
+            DllImportSearchPath? searchPath
+        )
         {
             IntPtr handle = IntPtr.Zero;
 
@@ -87,7 +94,10 @@ namespace LibGit2Sharp.Core
                 // Use GlobalSettings.NativeLibraryPath when set.
                 string nativeLibraryPath = GetGlobalSettingsNativeLibraryPath();
 
-                if (nativeLibraryPath != null && NativeLibrary.TryLoad(nativeLibraryPath, out handle))
+                if (
+                    nativeLibraryPath != null
+                    && NativeLibrary.TryLoad(nativeLibraryPath, out handle)
+                )
                 {
                     return handle;
                 }
@@ -105,14 +115,25 @@ namespace LibGit2Sharp.Core
                     // The libraries are located at 'runtimes/<rid>/native/lib{libraryName}.so'
                     // The <rid> ends with the processor architecture. e.g. fedora-x64.
                     string assemblyDirectory = Path.GetDirectoryName(AppContext.BaseDirectory);
-                    string processorArchitecture = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+                    string processorArchitecture = RuntimeInformation
+                        .ProcessArchitecture.ToString()
+                        .ToLowerInvariant();
                     string runtimesDirectory = Path.Combine(assemblyDirectory, "runtimes");
 
                     if (Directory.Exists(runtimesDirectory))
                     {
-                        foreach (var runtimeFolder in Directory.GetDirectories(runtimesDirectory, $"*-{processorArchitecture}"))
+                        foreach (
+                            var runtimeFolder in Directory.GetDirectories(
+                                runtimesDirectory,
+                                $"*-{processorArchitecture}"
+                            )
+                        )
                         {
-                            string libPath = Path.Combine(runtimeFolder, "native", $"lib{libraryName}.so");
+                            string libPath = Path.Combine(
+                                runtimeFolder,
+                                "native",
+                                $"lib{libraryName}.so"
+                            );
 
                             if (NativeLibrary.TryLoad(libPath, out handle))
                             {
@@ -141,9 +162,7 @@ namespace LibGit2Sharp.Core
         private static void InitializeNativeLibrary()
         {
             int initCounter;
-            try
-            {
-            }
+            try { }
             finally // avoid thread aborts
             {
                 // Initialization can be called multiple times as long as there is a corresponding shutdown to each initialization.
@@ -167,123 +186,307 @@ namespace LibGit2Sharp.Core
             }
         }
 
+#if NETFRAMEWORK //-- added by PDW
+
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe GitError* git_error_last();
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial GitError* git_error_last();
+#endif
+
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_error_set_str(
             GitErrorCategory error_class,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string errorString);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string errorString
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void git_error_set_oom();
 
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_error_set_oom();
+
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
+
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe uint git_blame_get_hunk_count(git_blame* blame);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial uint git_blame_get_hunk_count(git_blame* blame);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_blame_hunk* git_blame_get_hunk_byindex(
-            git_blame* blame, uint index);
+            git_blame* blame,
+            uint index
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_blame_hunk* git_blame_get_hunk_byindex(
+            git_blame* blame,
+            uint index
+        );
+#endif
+
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blame_file(
             out git_blame* blame,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path,
-            git_blame_options options);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path,
+            git_blame_options options
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_blame_free(git_blame* blame);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial void git_blame_free(git_blame* blame);
+#endif
+
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_create_from_disk(
             ref GitOid id,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path
+        );
 
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_create_from_workdir(
             ref GitOid id,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath relative_path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath relative_path
+        );
 
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_create_from_stream(
             out IntPtr stream,
             git_repository* repositoryPtr,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string hintpath);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string hintpath
+        );
+
+#if NETFRAMEWORK //-- Added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_blob_create_from_stream_commit(
             ref GitOid oid,
-            IntPtr stream);
+            IntPtr stream
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_blob_create_from_stream_commit(
+            ref GitOid oid,
+            IntPtr stream
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_filtered_content(
             GitBuf buf,
             git_object* blob,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string as_path,
-            [MarshalAs(UnmanagedType.Bool)] bool check_for_binary_data);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string as_path,
+            [MarshalAs(UnmanagedType.Bool)] bool check_for_binary_data
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe IntPtr git_blob_rawcontent(git_object* blob);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial IntPtr git_blob_rawcontent(git_object* blob);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe long git_blob_rawsize(git_object* blob);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial long git_blob_rawsize(git_object* blob);
+#endif
+
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_branch_create_from_annotated(
             out git_reference* ref_out,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string branch_name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string branch_name,
             git_annotated_commit* target,
-            [MarshalAs(UnmanagedType.Bool)] bool force);
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_branch_delete(
-            git_reference* reference);
+        internal static extern unsafe int git_branch_delete(git_reference* reference);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_branch_delete(git_reference* reference);
+#endif
+
+        //TODO -- research
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int branch_foreach_callback(
             IntPtr branch_name,
             GitBranchType branch_type,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void git_branch_iterator_free(
-            IntPtr iterator);
+        internal static extern void git_branch_iterator_free(IntPtr iterator);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_branch_iterator_free(IntPtr iterator);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_branch_iterator_new(
             out IntPtr iter_out,
             IntPtr repo,
-            GitBranchType branch_type);
+            GitBranchType branch_type
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_branch_iterator_new(
+            out IntPtr iter_out,
+            IntPtr repo,
+            GitBranchType branch_type
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_branch_move(
             out git_reference* ref_out,
             git_reference* reference,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string new_branch_name,
-            [MarshalAs(UnmanagedType.Bool)] bool force);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string new_branch_name,
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_branch_next(
             out IntPtr ref_out,
             out GitBranchType type_out,
-            IntPtr iter);
+            IntPtr iter
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_branch_next(
+            out IntPtr ref_out,
+            out GitBranchType type_out,
+            IntPtr iter
+        );
+#endif
+
+        //TODO
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_branch_remote_name(
             GitBuf buf,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string canonical_branch_name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string canonical_branch_name
+        );
 
+        //TODO -- research
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int commit_signing_callback(
             IntPtr signature,
             IntPtr signature_field,
             IntPtr commit_content,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_rebase_init(
@@ -292,31 +495,97 @@ namespace LibGit2Sharp.Core
             git_annotated_commit* branch,
             git_annotated_commit* upstream,
             git_annotated_commit* onto,
-            GitRebaseOptions options);
+            GitRebaseOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_init(
+            out git_rebase* rebase,
+            git_repository* repo,
+            git_annotated_commit* branch,
+            git_annotated_commit* upstream,
+            git_annotated_commit* onto,
+            GitRebaseOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_rebase_open(
             out git_rebase* rebase,
             git_repository* repo,
-            GitRebaseOptions options);
+            GitRebaseOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_open(
+            out git_rebase* rebase,
+            git_repository* repo,
+            GitRebaseOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe UIntPtr git_rebase_operation_entrycount(
-            git_rebase* rebase);
+        internal static extern unsafe UIntPtr git_rebase_operation_entrycount(git_rebase* rebase);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial UIntPtr git_rebase_operation_entrycount(git_rebase* rebase);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe UIntPtr git_rebase_operation_current(
-            git_rebase* rebase);
+        internal static extern unsafe UIntPtr git_rebase_operation_current(git_rebase* rebase);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial UIntPtr git_rebase_operation_current(git_rebase* rebase);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_rebase_operation* git_rebase_operation_byindex(
             git_rebase* rebase,
-            UIntPtr index);
+            UIntPtr index
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_rebase_operation* git_rebase_operation_byindex(
+            git_rebase* rebase,
+            UIntPtr index
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_rebase_next(
             out git_rebase_operation* operation,
-            git_rebase* rebase);
+            git_rebase* rebase
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_next(
+            out git_rebase_operation* operation,
+            git_rebase* rebase
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_rebase_commit(
@@ -325,299 +594,803 @@ namespace LibGit2Sharp.Core
             git_signature* author,
             git_signature* committer,
             IntPtr message_encoding,
-            IntPtr message);
+            IntPtr message
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_commit(
+            ref GitOid id,
+            git_rebase* rebase,
+            git_signature* author,
+            git_signature* committer,
+            IntPtr message_encoding,
+            IntPtr message
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_rebase_abort(
-            git_rebase* rebase);
+        internal static extern unsafe int git_rebase_abort(git_rebase* rebase);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_abort(git_rebase* rebase);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_rebase_finish(
             git_rebase* repo,
-            git_signature* signature);
+            git_signature* signature
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_rebase_finish(
+            git_rebase* repo,
+            git_signature* signature
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_rebase_free(git_rebase* rebase);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe void git_rebase_free(git_rebase* rebase);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_rename(
             ref GitStrArray problems,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string old_name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string new_name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string old_name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string new_name
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_remote_rename_problem_cb(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))] string problematic_refspec,
-            IntPtr payload);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+            )]
+                string problematic_refspec,
+            IntPtr payload
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_branch_upstream_name(
             GitBuf buf,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string referenceName);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string referenceName
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void git_buf_dispose(GitBuf buf);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_buf_dispose(GitBuf buf);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_checkout_tree(
             git_repository* repo,
             git_object* treeish,
-            ref GitCheckoutOpts opts);
+            ref GitCheckoutOpts opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_checkout_tree(
+            git_repository* repo,
+            git_object* treeish,
+            ref GitCheckoutOpts opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_checkout_index(
             git_repository* repo,
             git_object* treeish,
-            ref GitCheckoutOpts opts);
+            ref GitCheckoutOpts opts
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_checkout_index(
+            git_repository* repo,
+            git_object* treeish,
+            ref GitCheckoutOpts opts
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_clone(
             out git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string origin_url,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath workdir_path,
-            ref GitCloneOptions opts);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string origin_url,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath workdir_path,
+            ref GitCloneOptions opts
+        );
 
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_signature* git_commit_author(git_object* commit);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_signature* git_commit_author(git_object* commit);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_signature* git_commit_committer(git_object* commit);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_signature* git_commit_committer(git_object* commit);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_commit_create_from_ids(
             out GitOid id,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string updateRef,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string updateRef,
             git_signature* author,
             git_signature* committer,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string encoding,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string encoding,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message,
             ref GitOid tree,
             UIntPtr parentCount,
-            [MarshalAs(UnmanagedType.LPArray)][In] IntPtr[] parents);
+            [MarshalAs(UnmanagedType.LPArray)] [In] IntPtr[] parents
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_commit_create_buffer(
             GitBuf res,
             git_repository* repo,
             git_signature* author,
             git_signature* committer,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string encoding,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string encoding,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message,
             git_object* tree,
             UIntPtr parent_count,
-            IntPtr* parents /* git_commit** originally */);
+            IntPtr* parents /* git_commit** originally */
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_commit_create_with_signature(
             out GitOid id,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string commit_content,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string signature,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string signature_field);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string commit_content,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string signature,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string signature_field
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_commit_message(git_object* commit);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_commit_summary(git_object* commit);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_commit_message_encoding(git_object* commit);
 
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_commit_parent_id(git_object* commit, uint n);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_oid* git_commit_parent_id(git_object* commit, uint n);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe uint git_commit_parentcount(git_object* commit);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial uint git_commit_parentcount(git_object* commit);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_commit_tree_id(git_object* commit);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_oid* git_commit_tree_id(git_object* commit);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_commit_extract_signature(
             GitBuf signature,
             GitBuf signed_data,
             git_repository* repo,
             ref GitOid commit_id,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string field);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string field
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_delete_entry(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_lock(out IntPtr txn, git_config* config);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_config_lock(out IntPtr txn, git_config* config);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_delete_multivar(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string regexp);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string regexp
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_set_multivar(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string regexp,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string value);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string regexp,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string value
+        );
 
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_find_global(GitBuf global_config_path);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_config_find_global(GitBuf global_config_path);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_find_system(GitBuf system_config_path);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_config_find_system(GitBuf system_config_path);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_find_xdg(GitBuf xdg_config_path);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_config_find_xdg(GitBuf xdg_config_path);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_find_programdata(GitBuf programdata_config_path);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern int git_config_find_programdata(GitBuf programdata_config_path);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_config_free(git_config* cfg);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial void git_config_free(git_config* cfg);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_config_entry_free(GitConfigEntry* entry);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial void git_config_entry_free(GitConfigEntry* entry);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_get_entry(
             out GitConfigEntry* entry,
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_add_file_ondisk(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path,
             uint level,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.Bool)] bool force);
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_new(out git_config* cfg);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_config_new(out git_config* cfg);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_open_level(
             out git_config* cfg,
             git_config* parent,
-            uint level);
+            uint level
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_config_open_level(
+            out git_config* cfg,
+            git_config* parent,
+            uint level
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_parse_bool(
             [MarshalAs(UnmanagedType.Bool)] out bool value,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string valueToParse);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string valueToParse
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_parse_int32(
             [MarshalAs(UnmanagedType.I4)] out int value,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string valueToParse);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string valueToParse
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_parse_int64(
             [MarshalAs(UnmanagedType.I8)] out long value,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string valueToParse);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string valueToParse
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_set_bool(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.Bool)] bool value);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(UnmanagedType.Bool)] bool value
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_set_int32(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            int value);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            int value
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_set_int64(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            long value);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            long value
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_set_string(
             git_config* cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string value);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string value
+        );
 
+        //Todo -- research
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int config_foreach_callback(
-            IntPtr entry,
-            IntPtr payload);
+        internal delegate int config_foreach_callback(IntPtr entry, IntPtr payload);
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_foreach(
             git_config* cfg,
             config_foreach_callback callback,
-            IntPtr payload);
+            IntPtr payload
+        );
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_config_iterator_glob_new(
             out IntPtr iter,
             IntPtr cfg,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string regexp);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string regexp
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int git_config_next(
-            out IntPtr entry,
-            IntPtr iter);
+        internal static extern int git_config_next(out IntPtr entry, IntPtr iter);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_config_next(out IntPtr entry, IntPtr iter);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void git_config_iterator_free(IntPtr iter);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_config_iterator_free(IntPtr iter);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_config_snapshot(out git_config* @out, git_config* config);
+        internal static extern unsafe int git_config_snapshot(
+            out git_config* @out,
+            git_config* config
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_config_snapshot(
+            out git_config* @out,
+            git_config* config
+        );
+#endif
 
         // Ordinarily we would decorate the `url` parameter with the StrictUtf8Marshaler like we do everywhere
         // else, but apparently doing a native->managed callback with the 64-bit version of CLR 2.0 can
         // sometimes vomit when using a custom IMarshaler.  So yeah, don't do that.  If you need the url,
         // call StrictUtf8Marshaler.FromNative manually.  See the discussion here:
         // http://social.msdn.microsoft.com/Forums/en-US/netfx64bit/thread/1eb746c6-d695-4632-8a9e-16c4fa98d481
+        // Todo -- research
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_cred_acquire_cb(
             out IntPtr cred,
             IntPtr url,
             IntPtr username_from_url,
             GitCredentialType allowed_types,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_cred_default_new(out IntPtr cred);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_cred_default_new(out IntPtr cred);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_cred_userpass_plaintext_new(
             out IntPtr cred,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string username,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string password);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string username,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string password
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void git_cred_free(IntPtr cred);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_cred_free(IntPtr cred);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_describe_commit(
             out git_describe_result* describe,
             git_object* committish,
-            ref GitDescribeOptions options);
+            ref GitDescribeOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_describe_commit(
+            out git_describe_result* describe,
+            git_object* committish,
+            ref GitDescribeOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_describe_format(
             GitBuf buf,
             git_describe_result* describe,
-            ref GitDescribeFormatOptions options);
+            ref GitDescribeFormatOptions options
+        );
+
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_describe_format(
+            GitBuf buf,
+            git_describe_result* describe,
+            ref GitDescribeFormatOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_describe_result_free(git_describe_result* describe);
 
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial void git_describe_result_free(git_describe_result* describe);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_diff_free(git_diff* diff);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial void git_diff_free(git_diff* diff);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_tree_to_tree(
@@ -625,7 +1398,22 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* oldTree,
             git_object* newTree,
-            GitDiffOptions options);
+            GitDiffOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_diff_tree_to_tree(
+            out git_diff* diff,
+            git_repository* repo,
+            git_object* oldTree,
+            git_object* newTree,
+            GitDiffOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_tree_to_index(
@@ -633,64 +1421,133 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* oldTree,
             git_index* index,
-            GitDiffOptions options);
+            GitDiffOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_tree_to_index(
+            out git_diff* diff,
+            git_repository* repo,
+            git_object* oldTree,
+            git_index* index,
+            GitDiffOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_diff_merge(
-            git_diff* onto,
-            git_diff* from);
+        internal static extern unsafe int git_diff_merge(git_diff* onto, git_diff* from);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_merge(git_diff* onto, git_diff* from);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_index_to_workdir(
             out git_diff* diff,
             git_repository* repo,
             git_index* index,
-            GitDiffOptions options);
+            GitDiffOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_index_to_workdir(
+            out git_diff* diff,
+            git_repository* repo,
+            git_index* index,
+            GitDiffOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_tree_to_workdir(
             out git_diff* diff,
             git_repository* repo,
             git_object* oldTree,
-            GitDiffOptions options);
+            GitDiffOptions options
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_tree_to_workdir(
+            out git_diff* diff,
+            git_repository* repo,
+            git_object* oldTree,
+            GitDiffOptions options
+        );
+#endif
+
+        //Todo -- researcb
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal unsafe delegate int git_diff_file_cb(
             [In] git_diff_delta* delta,
             float progress,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo -- researcb
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal unsafe delegate int git_diff_hunk_cb(
             [In] git_diff_delta* delta,
             [In] GitDiffHunk hunk,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo -- researcb
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal unsafe delegate int git_diff_line_cb(
             [In] git_diff_delta* delta,
             [In] GitDiffHunk hunk,
             [In] GitDiffLine line,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo -- researcb
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal unsafe delegate int git_diff_binary_cb(
             [In] git_diff_delta* delta,
             [In] GitDiffBinary binary,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_blobs(
             git_object* oldBlob,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string old_as_path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string old_as_path,
             git_object* newBlob,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string new_as_path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string new_as_path,
             GitDiffOptions options,
             git_diff_file_cb fileCallback,
             git_diff_binary_cb binaryCallback,
             git_diff_hunk_cb hunkCallback,
             git_diff_line_cb lineCallback,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_foreach(
@@ -699,33 +1556,113 @@ namespace LibGit2Sharp.Core
             git_diff_binary_cb binaryCallback,
             git_diff_hunk_cb hunkCallback,
             git_diff_line_cb lineCallback,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_foreach(
+            git_diff* diff,
+            git_diff_file_cb fileCallback,
+            git_diff_binary_cb binaryCallback,
+            git_diff_hunk_cb hunkCallback,
+            git_diff_line_cb lineCallback,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_diff_find_similar(
             git_diff* diff,
-            GitDiffFindOptions options);
+            GitDiffFindOptions options
+        );
+
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_diff_find_similar(
+            git_diff* diff,
+            GitDiffFindOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_diff_num_deltas(git_diff* diff);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial UIntPtr git_diff_num_deltas(git_diff* diff);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_diff_delta* git_diff_get_delta(git_diff* diff, UIntPtr idx);
+        internal static extern unsafe git_diff_delta* git_diff_get_delta(
+            git_diff* diff,
+            UIntPtr idx
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial git_diff_delta* git_diff_get_delta(
+            git_diff* diff,
+            UIntPtr idx
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_filter_register(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            IntPtr gitFilter, int priority);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            IntPtr gitFilter,
+            int priority
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_filter_unregister(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_filter_source_mode(git_filter_source* source);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_filter_source_mode(git_filter_source* source);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_features();
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_features();
+#endif
 
         #region git_libgit2_opts
 
@@ -736,39 +1673,111 @@ namespace LibGit2Sharp.Core
         // __argslist was an option, but is an undocumented feature that should likely not be used here.
 
         // git_libgit2_opts(GIT_OPT_GET_SEARCH_PATH, int level, git_buf *buf)
+
+#if NETFRAMEWORK //-- added by PDW
+
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_opts(int option, uint level, GitBuf buf);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts(int option, uint level, GitBuf buf);
+#endif
 
         // git_libgit2_opts(GIT_OPT_SET_SEARCH_PATH, int level, const char *path)
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int git_libgit2_opts(int option, uint level,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+        internal static extern int git_libgit2_opts(
+            int option,
+            uint level,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_ENABLE_*, int enabled)
         // git_libgit2_opts(GIT_OPT_SET_OWNER_VALIDATION, int enabled)
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_opts(int option, int enabled);
+#else
+
+        // git_libgit2_opts(GIT_OPT_ENABLE_*, int enabled)
+        // git_libgit2_opts(GIT_OPT_SET_OWNER_VALIDATION, int enabled)
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern int git_libgit2_opts(int option, int enabled);
+#endif
 
         // git_libgit2_opts(GIT_OPT_SET_USER_AGENT, const char *path)
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int git_libgit2_opts(int option,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+        internal static extern int git_libgit2_opts(
+            int option,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_USER_AGENT, git_buf *buf)
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_opts(int option, GitBuf buf);
+#else
 
+        // git_libgit2_opts(GIT_OPT_GET_USER_AGENT, git_buf *buf)
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts(int option, GitBuf buf);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         // git_libgit2_opts(GIT_OPT_SET_EXTENSIONS, const char **extensions, size_t len)
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_opts(int option, IntPtr extensions, UIntPtr len);
+#else
+        // git_libgit2_opts(GIT_OPT_SET_EXTENSIONS, const char **extensions, size_t len)
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts(int option, IntPtr extensions, UIntPtr len);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_EXTENSIONS, git_strarray *out)
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_opts(int option, out GitStrArray extensions);
+#else
+
+        // git_libgit2_opts(GIT_OPT_GET_EXTENSIONS, git_strarray *out)
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts(int option, out GitStrArray extensions);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_OWNER_VALIDATION, int *enabled)
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_libgit2_opts(int option, int* enabled);
+
+#else
+
+        // git_libgit2_opts(GIT_OPT_GET_OWNER_VALIDATION, int *enabled)
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_libgit2_opts(int option, int* enabled);
+#endif
+
         #endregion
 
         #region git_libgit2_opts_osxarm64
@@ -776,218 +1785,814 @@ namespace LibGit2Sharp.Core
         // For RID osx-arm64 the calling convention is different: we need to pad out to 8 arguments before varargs
         // (see discussion at https://github.com/dotnet/runtime/issues/48796)
 
+#if NETFRAMEWORK //-- added by PDW
+
         // git_libgit2_opts(GIT_OPT_GET_SEARCH_PATH, int level, git_buf *buf)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, uint level, GitBuf buf);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            uint level,
+            GitBuf buf
+        );
+#else
+        // git_libgit2_opts(GIT_OPT_GET_SEARCH_PATH, int level, git_buf *buf)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            uint level,
+            GitBuf buf
+        );
+#endif
 
         // git_libgit2_opts(GIT_OPT_SET_SEARCH_PATH, int level, const char *path)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, uint level,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+        //Todo
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            uint level,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_ENABLE_*, int enabled)
         // git_libgit2_opts(GIT_OPT_SET_OWNER_VALIDATION, int enabled)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, int enabled);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            int enabled
+        );
+#else
+        // git_libgit2_opts(GIT_OPT_ENABLE_*, int enabled)
+        // git_libgit2_opts(GIT_OPT_SET_OWNER_VALIDATION, int enabled)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            int enabled
+        );
+#endif
 
         // git_libgit2_opts(GIT_OPT_SET_USER_AGENT, const char *path)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+        // Todo
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_USER_AGENT, git_buf *buf)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, GitBuf buf);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            GitBuf buf
+        );
+#else
+
+        // git_libgit2_opts(GIT_OPT_GET_USER_AGENT, git_buf *buf)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            GitBuf buf
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_SET_EXTENSIONS, const char **extensions, size_t len)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, IntPtr extensions, UIntPtr len);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            IntPtr extensions,
+            UIntPtr len
+        );
+#else
+
+        // git_libgit2_opts(GIT_OPT_SET_EXTENSIONS, const char **extensions, size_t len)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            IntPtr extensions,
+            UIntPtr len
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_EXTENSIONS, git_strarray *out)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, out GitStrArray extensions);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            out GitStrArray extensions
+        );
+#else
+
+        // git_libgit2_opts(GIT_OPT_GET_EXTENSIONS, git_strarray *out)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            out GitStrArray extensions
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         // git_libgit2_opts(GIT_OPT_GET_OWNER_VALIDATION, int *enabled)
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl, EntryPoint = "git_libgit2_opts")]
-        internal static extern unsafe int git_libgit2_opts_osxarm64(int option, IntPtr nop2, IntPtr nop3, IntPtr nop4, IntPtr nop5, IntPtr nop6, IntPtr nop7, IntPtr nop8, int* enabled);
+        [DllImport(
+            libgit2,
+            CallingConvention = CallingConvention.Cdecl,
+            EntryPoint = "git_libgit2_opts"
+        )]
+        internal static extern unsafe int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            int* enabled
+        );
+#else
+
+        // git_libgit2_opts(GIT_OPT_GET_OWNER_VALIDATION, int *enabled)
+        [LibraryImport(libgit2, EntryPoint = "git_libgit2_opts")]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_libgit2_opts_osxarm64(
+            int option,
+            IntPtr nop2,
+            IntPtr nop3,
+            IntPtr nop4,
+            IntPtr nop5,
+            IntPtr nop6,
+            IntPtr nop7,
+            IntPtr nop8,
+            int* enabled
+        );
+
+#endif
+
         #endregion
 
+#if NETFRAMEWORK //-- added by PDW
+
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_graph_ahead_behind(out UIntPtr ahead, out UIntPtr behind, git_repository* repo, ref GitOid one, ref GitOid two);
+        internal static extern unsafe int git_graph_ahead_behind(
+            out UIntPtr ahead,
+            out UIntPtr behind,
+            git_repository* repo,
+            ref GitOid one,
+            ref GitOid two
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_graph_ahead_behind(
+            out UIntPtr ahead,
+            out UIntPtr behind,
+            git_repository* repo,
+            ref GitOid one,
+            ref GitOid two
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_graph_descendant_of(
             git_repository* repo,
             ref GitOid commit,
-            ref GitOid ancestor);
+            ref GitOid ancestor
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_graph_descendant_of(
+            git_repository* repo,
+            ref GitOid commit,
+            ref GitOid ancestor
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_ignore_add_rule(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string rules);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string rules
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_ignore_clear_internal_rules(git_repository* repo);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_ignore_clear_internal_rules(git_repository* repo);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_ignore_path_is_ignored(
             out int ignored,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_add_bypath(
             git_index* index,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_index_add(
-            git_index* index,
-            git_index_entry* entry);
+        internal static extern unsafe int git_index_add(git_index* index, git_index_entry* entry);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_add(git_index* index, git_index_entry* entry);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_conflict_get(
             out git_index_entry* ancestor,
             out git_index_entry* ours,
             out git_index_entry* theirs,
             git_index* index,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_conflict_iterator_new(
             out git_index_conflict_iterator* iterator,
-            git_index* index);
+            git_index* index
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_conflict_iterator_new(
+            out git_index_conflict_iterator* iterator,
+            git_index* index
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_conflict_next(
             out git_index_entry* ancestor,
             out git_index_entry* ours,
             out git_index_entry* theirs,
-            git_index_conflict_iterator* iterator);
+            git_index_conflict_iterator* iterator
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_index_conflict_next(
+            out git_index_entry* ancestor,
+            out git_index_entry* ours,
+            out git_index_entry* theirs,
+            git_index_conflict_iterator* iterator
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_index_conflict_iterator_free(
-            git_index_conflict_iterator* iterator);
+            git_index_conflict_iterator* iterator
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_index_conflict_iterator_free(
+            git_index_conflict_iterator* iterator
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_index_entrycount(git_index* index);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_index_entrycount(git_index* index);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_entry_stage(git_index_entry* indexentry);
+#else
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_entry_stage(git_index_entry* indexentry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_index_free(git_index* index);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_index_free(git_index* index);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_index_entry* git_index_get_byindex(git_index* index, UIntPtr n);
+        internal static extern unsafe git_index_entry* git_index_get_byindex(
+            git_index* index,
+            UIntPtr n
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_index_entry* git_index_get_byindex(
+            git_index* index,
+            UIntPtr n
+        )
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_index_entry* git_index_get_bypath(
             git_index* index,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path,
-            int stage);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path,
+            int stage
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_has_conflicts(git_index* index);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_has_conflicts(git_index* index);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_index_name_entrycount(git_index* handle);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_index_name_entrycount(git_index* handle);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_index_name_entry* git_index_name_get_byindex(git_index* handle, UIntPtr n);
+        internal static extern unsafe git_index_name_entry* git_index_name_get_byindex(
+            git_index* handle,
+            UIntPtr n
+        );
 
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_index_open(
-            out git_index* index,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath indexpath);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_index_name_entry* git_index_name_get_byindex(
+            git_index* handle,
+            UIntPtr n
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_read(
             git_index* index,
-            [MarshalAs(UnmanagedType.Bool)] bool force);
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_remove_bypath(
             git_index* index,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_index_reuc_entrycount(git_index* handle);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe UIntPtr git_index_reuc_entrycount(git_index* handle);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_index_reuc_entry* git_index_reuc_get_byindex(git_index* handle, UIntPtr n);
+        internal static extern unsafe git_index_reuc_entry* git_index_reuc_get_byindex(
+            git_index* handle,
+            UIntPtr n
+        );
 
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe git_index_reuc_entry* git_index_reuc_get_byindex(
+            git_index* handle,
+            UIntPtr n
+        );
+#endif
+
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_index_reuc_entry* git_index_reuc_get_bypath(
             git_index* handle,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_write(git_index* index);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_write(git_index* index);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_index_write_tree(out GitOid treeOid, git_index* index);
+        internal static extern unsafe int git_index_write_tree(
+            out GitOid treeOid,
+            git_index* index
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_write_tree(
+            out GitOid treeOid,
+            git_index* index
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_index_write_tree_to(out GitOid treeOid, git_index* index, git_repository* repo);
+        internal static extern unsafe int git_index_write_tree_to(
+            out GitOid treeOid,
+            git_index* index,
+            git_repository* repo
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_index_write_tree_to(
+            out GitOid treeOid,
+            git_index* index,
+            git_repository* repo
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_read_tree(git_index* index, git_object* tree);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_read_tree(git_index* index, git_object* tree);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_clear(git_index* index);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_index_clear(git_index* index);
+#endif
+
+        //Todo -- research
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_merge_base_many(
             out GitOid mergeBase,
             git_repository* repo,
             int length,
-            [In] GitOid[] input_array);
+            [In] GitOid[] input_array
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_merge_base_octopus(
             out GitOid mergeBase,
             git_repository* repo,
             int length,
-            [In] GitOid[] input_array);
+            [In] GitOid[] input_array
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_annotated_commit_from_ref(
             out git_annotated_commit* annotatedCommit,
             git_repository* repo,
-            git_reference* reference);
+            git_reference* reference
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_annotated_commit_from_ref(
+            out git_annotated_commit* annotatedCommit,
+            git_repository* repo,
+            git_reference* reference
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_annotated_commit_from_fetchhead(
             out git_annotated_commit* annotatedCommit,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string branch_name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote_url,
-            ref GitOid oid);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string branch_name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote_url,
+            ref GitOid oid
+        );
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_annotated_commit_from_revspec(
             out git_annotated_commit* annotatedCommit,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string revspec);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string revspec
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_annotated_commit_lookup(
             out git_annotated_commit* annotatedCommit,
             git_repository* repo,
-            ref GitOid id);
+            ref GitOid id
+        );
+
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_annotated_commit_lookup(
+            out git_annotated_commit* annotatedCommit,
+            git_repository* repo,
+            ref GitOid id
+        );
+#endif
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_annotated_commit_id(
-            git_annotated_commit* annotatedCommit);
+            git_annotated_commit* annotatedCommit
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_annotated_commit_id(
+            git_annotated_commit* annotatedCommit
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_merge(
             git_repository* repo,
             [In] IntPtr[] their_heads,
             UIntPtr their_heads_len,
             ref GitMergeOpts merge_opts,
-            ref GitCheckoutOpts checkout_opts);
+            ref GitCheckoutOpts checkout_opts
+        );
+#else
+//TODO -- sort out [in] parameter
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_merge(
+            git_repository* repo,
+            [In] IntPtr[] their_heads,
+            UIntPtr their_heads_len,
+            ref GitMergeOpts merge_opts,
+            ref GitCheckoutOpts checkout_opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_merge_commits(
@@ -995,7 +2600,22 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* our_commit,
             git_object* their_commit,
-            ref GitMergeOpts merge_opts);
+            ref GitMergeOpts merge_opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_merge_commits(
+            out git_index* index,
+            git_repository* repo,
+            git_object* our_commit,
+            git_object* their_commit,
+            ref GitMergeOpts merge_opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_merge_analysis(
@@ -1003,375 +2623,1126 @@ namespace LibGit2Sharp.Core
             out GitMergePreference preference_out,
             git_repository* repo,
             [In] IntPtr[] their_heads,
-            int their_heads_len);
+            int their_heads_len
+        );
+#else
+//Todo -- [in] parameter
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_merge_analysis(
+            out GitMergeAnalysis status_out,
+            out GitMergePreference preference_out,
+            git_repository* repo,
+            [In] IntPtr[] their_heads,
+            int their_heads_len
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_annotated_commit_free(git_annotated_commit* commit);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe void git_annotated_commit_free(git_annotated_commit* commit);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_message_prettify(
             GitBuf buf,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message,
             [MarshalAs(UnmanagedType.Bool)] bool strip_comments,
-            sbyte comment_char);
+            sbyte comment_char
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_note_create(
             out GitOid noteOid,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string notes_ref,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string notes_ref,
             git_signature* author,
             git_signature* committer,
             ref GitOid oid,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string note,
-            int force);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string note,
+            int force
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_note_free(git_note* note);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_note_free(git_note* note);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_note_message(git_note* note);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_note_id(git_note* note);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_note_id(git_note* note);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_note_read(
             out git_note* note,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string notes_ref,
-            ref GitOid oid);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string notes_ref,
+            ref GitOid oid
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_note_remove(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string notes_ref,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string notes_ref,
             git_signature* author,
             git_signature* committer,
-            ref GitOid oid);
+            ref GitOid oid
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_note_default_ref(
             GitBuf notes_ref,
-            git_repository* repo);
+            git_repository* repo
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_note_default_ref(
+            GitBuf notes_ref,
+            git_repository* repo
+        );
+#endif
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_note_foreach_cb(
             ref GitOid blob_id,
             ref GitOid annotated_object_id,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_note_foreach(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string notes_ref,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string notes_ref,
             git_note_foreach_cb cb,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_add_backend(git_odb* odb, IntPtr backend, int priority);
+        internal static extern unsafe int git_odb_add_backend(
+            git_odb* odb,
+            IntPtr backend,
+            int priority
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_add_backend(
+            git_odb* odb,
+            IntPtr backend,
+            int priority
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern IntPtr git_odb_backend_malloc(IntPtr backend, UIntPtr len);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial IntPtr git_odb_backend_malloc(IntPtr backend, UIntPtr len);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_odb_exists(git_odb* odb, ref GitOid id);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_exists(git_odb* odb, ref GitOid id);
+#endif
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int git_odb_foreach_cb(
-            IntPtr id,
-            IntPtr payload);
+        internal delegate int git_odb_foreach_cb(IntPtr id, IntPtr payload);
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_odb_foreach(
             git_odb* odb,
             git_odb_foreach_cb cb,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_foreach(
+            git_odb* odb,
+            git_odb_foreach_cb cb,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_open_wstream(out git_odb_stream* stream, git_odb* odb, long size, GitObjectType type);
+        internal static extern unsafe int git_odb_open_wstream(
+            out git_odb_stream* stream,
+            git_odb* odb,
+            long size,
+            GitObjectType type
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_open_wstream(
+            out git_odb_stream* stream,
+            git_odb* odb,
+            long size,
+            GitObjectType type
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_odb_free(git_odb* odb);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe void git_odb_free(git_odb* odb);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_read_header(out UIntPtr len_out, out GitObjectType type, git_odb* odb, ref GitOid id);
+        internal static extern unsafe int git_odb_read_header(
+            out UIntPtr len_out,
+            out GitObjectType type,
+            git_odb* odb,
+            ref GitOid id
+        );
+
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_odb_read_header(
+            out UIntPtr len_out,
+            out GitObjectType type,
+            git_odb* odb,
+            ref GitOid id
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_object_free(git_object* obj);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe void git_object_free(git_object* obj);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_stream_write(git_odb_stream* Stream, IntPtr Buffer, UIntPtr len);
+        internal static extern unsafe int git_odb_stream_write(
+            git_odb_stream* Stream,
+            IntPtr Buffer,
+            UIntPtr len
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_odb_stream_write(
+            git_odb_stream* Stream,
+            IntPtr Buffer,
+            UIntPtr len
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_stream_finalize_write(out GitOid id, git_odb_stream* stream);
+        internal static extern unsafe int git_odb_stream_finalize_write(
+            out GitOid id,
+            git_odb_stream* stream
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_stream_finalize_write(
+            out GitOid id,
+            git_odb_stream* stream
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_odb_stream_free(git_odb_stream* stream);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_odb_stream_free(git_odb_stream* stream);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_odb_write(out GitOid id, git_odb* odb, byte* data, UIntPtr len, GitObjectType type);
+        internal static extern unsafe int git_odb_write(
+            out GitOid id,
+            git_odb* odb,
+            byte* data,
+            UIntPtr len,
+            GitObjectType type
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_odb_write(
+            out GitOid id,
+            git_odb* odb,
+            byte* data,
+            UIntPtr len,
+            GitObjectType type
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_object_id(git_object* obj);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe git_oid* git_object_id(git_object* obj);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_object_lookup(out git_object* obj, git_repository* repo, ref GitOid id, GitObjectType type);
+        internal static extern unsafe int git_object_lookup(
+            out git_object* obj,
+            git_repository* repo,
+            ref GitOid id,
+            GitObjectType type
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_object_lookup(
+            out git_object* obj,
+            git_repository* repo,
+            ref GitOid id,
+            GitObjectType type
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_object_peel(
             out git_object* peeled,
             git_object* obj,
-            GitObjectType type);
+            GitObjectType type
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_object_peel(
+            out git_object* peeled,
+            git_object* obj,
+            GitObjectType type
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_object_short_id(
-            GitBuf buf,
-            git_object* obj);
+        internal static extern unsafe int git_object_short_id(GitBuf buf, git_object* obj);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_object_short_id(GitBuf buf, git_object* obj);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe GitObjectType git_object_type(git_object* obj);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe GitObjectType git_object_type(git_object* obj);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_patch_from_diff(out git_patch* patch, git_diff* diff, UIntPtr idx);
+        internal static extern unsafe int git_patch_from_diff(
+            out git_patch* patch,
+            git_diff* diff,
+            UIntPtr idx
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_patch_from_diff(
+            out git_patch* patch,
+            git_diff* diff,
+            UIntPtr idx
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_patch_print(git_patch* patch, git_diff_line_cb print_cb, IntPtr payload);
+        internal static extern unsafe int git_patch_print(
+            git_patch* patch,
+            git_diff_line_cb print_cb,
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_patch_print(
+            git_patch* patch,
+            git_diff_line_cb print_cb,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_patch_line_stats(
             out UIntPtr total_context,
             out UIntPtr total_additions,
             out UIntPtr total_deletions,
-            git_patch* patch);
+            git_patch* patch
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_patch_line_stats(
+            out UIntPtr total_context,
+            out UIntPtr total_additions,
+            out UIntPtr total_deletions,
+            git_patch* patch
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_patch_free(git_patch* patch);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_patch_free(git_patch* patch);
+#endif
+
 
         /* Push network progress notification function */
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int git_push_transfer_progress(uint current, uint total, UIntPtr bytes, IntPtr payload);
+        internal delegate int git_push_transfer_progress(
+            uint current,
+            uint total,
+            UIntPtr bytes,
+            IntPtr payload
+        );
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int git_packbuilder_progress(int stage, uint current, uint total, IntPtr payload);
+        internal delegate int git_packbuilder_progress(
+            int stage,
+            uint current,
+            uint total,
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_packbuilder_free(git_packbuilder* packbuilder);
 
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_packbuilder_free(git_packbuilder* packbuilder);
+#endif
+
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_insert(
             git_packbuilder* packbuilder,
             ref GitOid id,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_insert_commit(
             git_packbuilder* packbuilder,
-            ref GitOid id);
+            ref GitOid id
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_packbuilder_insert_commit(
+            git_packbuilder* packbuilder,
+            ref GitOid id
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_insert_recur(
             git_packbuilder* packbuilder,
             ref GitOid id,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_insert_tree(
             git_packbuilder* packbuilder,
-            ref GitOid id);
+            ref GitOid id
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_packbuilder_insert_tree(
+            git_packbuilder* packbuilder,
+            ref GitOid id
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_packbuilder_new(out git_packbuilder* packbuilder, git_repository* repo);
+        internal static extern unsafe int git_packbuilder_new(
+            out git_packbuilder* packbuilder,
+            git_repository* repo
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_packbuilder_new(
+            out git_packbuilder* packbuilder,
+            git_repository* repo
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe UIntPtr git_packbuilder_object_count(git_packbuilder* packbuilder);
+        internal static extern unsafe UIntPtr git_packbuilder_object_count(
+            git_packbuilder* packbuilder
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_packbuilder_object_count(
+            git_packbuilder* packbuilder
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe uint git_packbuilder_set_threads(git_packbuilder* packbuilder, uint numThreads);
+        internal static extern unsafe uint git_packbuilder_set_threads(
+            git_packbuilder* packbuilder,
+            uint numThreads
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe uint git_packbuilder_set_threads(
+            git_packbuilder* packbuilder,
+            uint numThreads
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_write(
             git_packbuilder* packbuilder,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path,
             uint mode,
             IntPtr progressCallback,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_packbuilder_written(git_packbuilder* packbuilder);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_packbuilder_written(git_packbuilder* packbuilder);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_create(
             out git_reference* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
             ref GitOid oid,
             [MarshalAs(UnmanagedType.Bool)] bool force,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_symbolic_create(
             out git_reference* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string target,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string target,
             [MarshalAs(UnmanagedType.Bool)] bool force,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int ref_glob_callback(
-            IntPtr reference_name,
-            IntPtr payload);
+        internal delegate int ref_glob_callback(IntPtr reference_name, IntPtr payload);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_foreach_glob(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string glob,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string glob,
             ref_glob_callback callback,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_reference_free(git_reference* reference);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_reference_free(git_reference* reference);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_reference_is_valid_name(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string refname);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string refname
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_reference_list(out GitStrArray array, git_repository* repo);
+        internal static extern unsafe int git_reference_list(
+            out GitStrArray array,
+            git_repository* repo
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_reference_list(
+            out GitStrArray array,
+            git_repository* repo
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_lookup(
             out git_reference* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_reference_name(git_reference* reference);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_remove(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_reference_target(git_reference* reference);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_reference_target(git_reference* reference);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_rename(
             out git_reference* ref_out,
             git_reference* reference,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string newName,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string newName,
             [MarshalAs(UnmanagedType.Bool)] bool force,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_set_target(
             out git_reference* ref_out,
             git_reference* reference,
             ref GitOid id,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_symbolic_set_target(
             out git_reference* ref_out,
             git_reference* reference,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string target,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string target,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern unsafe string git_reference_symbolic_target(git_reference* reference);
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern unsafe string git_reference_symbolic_target(
+            git_reference* reference
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe GitReferenceType git_reference_type(git_reference* reference);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe GitReferenceType git_reference_type(git_reference* reference);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reference_ensure_log(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string refname);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string refname
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_reflog_free(git_reflog* reflog);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_reflog_free(git_reflog* reflog);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reflog_read(
             out git_reflog* ref_out,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe UIntPtr git_reflog_entrycount
-            (git_reflog* reflog);
+        internal static extern unsafe UIntPtr git_reflog_entrycount(git_reflog* reflog);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_reflog_entrycount(git_reflog* reflog);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_reflog_entry* git_reflog_entry_byindex(
             git_reflog* reflog,
-            UIntPtr idx);
+            UIntPtr idx
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_reflog_entry* git_reflog_entry_byindex(
+            git_reflog* reflog,
+            UIntPtr idx
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_oid* git_reflog_entry_id_old(
-            git_reflog_entry* entry);
+        internal static extern unsafe git_oid* git_reflog_entry_id_old(git_reflog_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_reflog_entry_id_old(git_reflog_entry* entry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_oid* git_reflog_entry_id_new(
-            git_reflog_entry* entry);
+        internal static extern unsafe git_oid* git_reflog_entry_id_new(git_reflog_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_reflog_entry_id_new(git_reflog_entry* entry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_signature* git_reflog_entry_committer(
-            git_reflog_entry* entry);
+            git_reflog_entry* entry
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_signature* git_reflog_entry_committer(
+            git_reflog_entry* entry
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_reflog_entry_message(git_reflog_entry* entry);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_refspec_transform(
             GitBuf buf,
             IntPtr refspec,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
-
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_refspec_rtransform(
             GitBuf buf,
             IntPtr refspec,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern string git_refspec_string(
-            IntPtr refSpec);
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern string git_refspec_string(IntPtr refSpec);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern RefSpecDirection git_refspec_direction(IntPtr refSpec);
+#else
 
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern string git_refspec_dst(
-            IntPtr refSpec);
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial RefSpecDirection git_refspec_direction(IntPtr refSpec);
+#endif
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern string git_refspec_src(
-            IntPtr refspec);
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern string git_refspec_dst(IntPtr refSpec);
+
+        //Todo
+        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern string git_refspec_src(IntPtr refspec);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern bool git_refspec_force(IntPtr refSpec);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial bool git_refspec_force(IntPtr refSpec);
+#endif
+
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern bool git_refspec_src_matches(
             IntPtr refspec,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string reference);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string reference
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern bool git_refspec_dst_matches(
             IntPtr refspec,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string reference);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string reference
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_autotag(git_remote* remote);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_autotag(git_remote* remote);
+#endif
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_connect(
@@ -1379,302 +3750,853 @@ namespace LibGit2Sharp.Core
             GitDirection direction,
             ref GitRemoteCallbacks callbacks,
             ref GitProxyOptions proxy_options,
-            ref GitStrArray custom_headers);
+            ref GitStrArray custom_headers
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_connect(
+            git_remote* remote,
+            GitDirection direction,
+            ref GitRemoteCallbacks callbacks,
+            ref GitProxyOptions proxy_options,
+            ref GitStrArray custom_headers
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_create(
             out git_remote* remote,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_create_anonymous(
             out git_remote* remote,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
-
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_create_with_fetchspec(
             out git_remote* remote,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string refspec);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string refspec
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_delete(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_fetch(
             git_remote* remote,
             ref GitStrArray refspecs,
             GitFetchOptions fetch_opts,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string log_message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string log_message
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_remote_free(git_remote* remote);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_remote_free(git_remote* remote);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_remote_get_fetch_refspecs(out GitStrArray array, git_remote* remote);
+        internal static extern unsafe int git_remote_get_fetch_refspecs(
+            out GitStrArray array,
+            git_remote* remote
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_get_fetch_refspecs(
+            out GitStrArray array,
+            git_remote* remote
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_refspec* git_remote_get_refspec(git_remote* remote, UIntPtr n);
+        internal static extern unsafe git_refspec* git_remote_get_refspec(
+            git_remote* remote,
+            UIntPtr n
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_refspec* git_remote_get_refspec(
+            git_remote* remote,
+            UIntPtr n
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_remote_get_push_refspecs(out GitStrArray array, git_remote* remote);
+        internal static extern unsafe int git_remote_get_push_refspecs(
+            out GitStrArray array,
+            git_remote* remote
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_get_push_refspecs(
+            out GitStrArray array,
+            git_remote* remote
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_push(
             git_remote* remote,
             ref GitStrArray refSpecs,
-            GitPushOptions opts);
+            GitPushOptions opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_push(
+            git_remote* remote,
+            ref GitStrArray refSpecs,
+            GitPushOptions opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_remote_refspec_count(git_remote* remote);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_remote_refspec_count(git_remote* remote);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_set_url(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_add_fetch(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_set_pushurl(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_add_push(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_remote_is_valid_name(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string remote_name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string remote_name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_remote_list(out GitStrArray array, git_repository* repo);
+        internal static extern unsafe int git_remote_list(
+            out GitStrArray array,
+            git_repository* repo
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_list(
+            out GitStrArray array,
+            git_repository* repo
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_remote_lookup(
             out git_remote* remote,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_remote_ls(out git_remote_head** heads, out UIntPtr size, git_remote* remote);
+        internal static extern unsafe int git_remote_ls(
+            out git_remote_head** heads,
+            out UIntPtr size,
+            git_remote* remote
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_remote_ls(
+            out git_remote_head** heads,
+            out UIntPtr size,
+            git_remote* remote
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_remote_name(git_remote* remote);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_remote_url(git_remote* remote);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_remote_pushurl(git_remote* remote);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_remote_set_autotag(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            TagFetchMode option);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            TagFetchMode option
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int remote_progress_callback(IntPtr str, int len, IntPtr data);
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int remote_completion_callback(RemoteCompletionType type, IntPtr data);
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int remote_update_tips_callback(
             IntPtr refName,
             ref GitOid oldId,
             ref GitOid newId,
-            IntPtr data);
+            IntPtr data
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int push_negotiation_callback(
             IntPtr updates,
             UIntPtr len,
-            IntPtr payload);
+            IntPtr payload
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int push_update_reference_callback(
             IntPtr refName,
             IntPtr status,
             IntPtr data
-            );
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_discover(
             GitBuf buf,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath start_path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath start_path,
             [MarshalAs(UnmanagedType.Bool)] bool across_fs,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath ceiling_dirs);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath ceiling_dirs
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_repository_fetchhead_foreach_cb(
             IntPtr remote_name,
             IntPtr remote_url,
             ref GitOid oid,
             [MarshalAs(UnmanagedType.Bool)] bool is_merge,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_fetchhead_foreach(
             git_repository* repo,
             git_repository_fetchhead_foreach_cb cb,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_fetchhead_foreach(
+            git_repository* repo,
+            git_repository_fetchhead_foreach_cb cb,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_repository_free(git_repository* repo);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_repository_free(git_repository* repo);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_head_detached(IntPtr repo);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_repository_head_detached(IntPtr repo);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_head_unborn(IntPtr repo);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern int git_repository_head_unborn(IntPtr repo);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_ident(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))] out string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))] out string email,
-            git_repository* repo);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+            )]
+                out string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+            )]
+                out string email,
+            git_repository* repo
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_repository_index(out git_index* index, git_repository* repo);
+        internal static extern unsafe int git_repository_index(
+            out git_index* index,
+            git_repository* repo
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_index(
+            out git_index* index,
+            git_repository* repo
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_init_ext(
             out git_repository* repository,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path,
-            GitRepositoryInitOptions options);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path,
+            GitRepositoryInitOptions options
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_is_bare(IntPtr handle);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_repository_is_bare(IntPtr handle);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_is_shallow(IntPtr repo);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_repository_is_shallow(IntPtr repo);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_state_cleanup(git_repository* repo);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_state_cleanup(git_repository* repo);
+#endif
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int git_repository_mergehead_foreach_cb(
-            ref GitOid oid,
-            IntPtr payload);
+        internal delegate int git_repository_mergehead_foreach_cb(ref GitOid oid, IntPtr payload);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_mergehead_foreach(
             git_repository* repo,
             git_repository_mergehead_foreach_cb cb,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_mergehead_foreach(
+            git_repository* repo,
+            git_repository_mergehead_foreach_cb cb,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_message(
             GitBuf buf,
-            git_repository* repository);
+            git_repository* repository
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_message(
+            GitBuf buf,
+            git_repository* repository
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_repository_new(
-            out git_repository* repo);
+        internal static extern unsafe int git_repository_new(out git_repository* repo);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_new(out git_repository* repo);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_repository_odb(out git_odb* odb, git_repository* repo);
+        internal static extern unsafe int git_repository_odb(
+            out git_odb* odb,
+            git_repository* repo
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_odb(
+            out git_odb* odb,
+            git_repository* repo
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_open(
             out git_repository* repository,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path
+        );
 
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_open_ext(
             out git_repository* repository,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath path,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath path,
             RepositoryOpenFlags flags,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath ceilingDirs);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath ceilingDirs
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
+        )]
         internal static extern unsafe FilePath git_repository_path(git_repository* repository);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_config(
             git_repository* repository,
-            git_config* config);
+            git_config* config
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_set_config(
+            git_repository* repository,
+            git_config* config
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_ident(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string email);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string email
+        );
 
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_index(
             git_repository* repository,
-            git_index* index);
+            git_index* index
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_set_index(
+            git_repository* repository,
+            git_index* index
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_workdir(
             git_repository* repository,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath workdir,
-            [MarshalAs(UnmanagedType.Bool)] bool update_gitlink);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath workdir,
+            [MarshalAs(UnmanagedType.Bool)] bool update_gitlink
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_head_detached(
             git_repository* repo,
-            ref GitOid commitish);
+            ref GitOid commitish
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_set_head_detached(
+            git_repository* repo,
+            ref GitOid commitish
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_head_detached_from_annotated(
             git_repository* repo,
-            git_annotated_commit* commit);
+            git_annotated_commit* commit
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_set_head_detached_from_annotated(
+            git_repository* repo,
+            git_annotated_commit* commit
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_head(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string refname);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string refname
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_repository_state(
-            git_repository* repository);
+        internal static extern unsafe int git_repository_state(git_repository* repository);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_state(git_repository* repository);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
+        )]
         internal static extern unsafe FilePath git_repository_workdir(git_repository* repository);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
+        )]
         internal static extern FilePath git_repository_workdir(IntPtr repository);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_reset(
             git_repository* repo,
             git_object* target,
             ResetMode reset_type,
-            ref GitCheckoutOpts opts);
+            ref GitCheckoutOpts opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_reset(
+            git_repository* repo,
+            git_object* target,
+            ResetMode reset_type,
+            ref GitCheckoutOpts opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revert(
             git_repository* repo,
             git_object* commit,
-            GitRevertOpts opts);
+            GitRevertOpts opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revert(
+            git_repository* repo,
+            git_object* commit,
+            GitRevertOpts opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revert_commit(
@@ -1683,442 +4605,1252 @@ namespace LibGit2Sharp.Core
             git_object* revert_commit,
             git_object* our_commit,
             uint mainline,
-            ref GitMergeOpts opts);
+            ref GitMergeOpts opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revert_commit(
+            out git_index* index,
+            git_repository* repo,
+            git_object* revert_commit,
+            git_object* our_commit,
+            uint mainline,
+            ref GitMergeOpts opts
+        );
+#endif
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revparse_ext(
             out git_object* obj,
             out git_reference* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string spec);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string spec
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_revwalk_free(git_revwalk* walker);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_revwalk_free(git_revwalk* walker);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_revwalk_hide(git_revwalk* walker, ref GitOid commit_id);
+        internal static extern unsafe int git_revwalk_hide(
+            git_revwalk* walker,
+            ref GitOid commit_id
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_hide(
+            git_revwalk* walker,
+            ref GitOid commit_id
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_revwalk_new(out git_revwalk* walker, git_repository* repo);
+        internal static extern unsafe int git_revwalk_new(
+            out git_revwalk* walker,
+            git_repository* repo
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_new(
+            out git_revwalk* walker,
+            git_repository* repo
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revwalk_next(out GitOid id, git_revwalk* walker);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_next(out GitOid id, git_revwalk* walker);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revwalk_push(git_revwalk* walker, ref GitOid id);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_push(git_revwalk* walker, ref GitOid id);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revwalk_reset(git_revwalk* walker);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_reset(git_revwalk* walker);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_revwalk_sorting(git_revwalk* walk, CommitSortStrategies sort);
+        internal static extern unsafe int git_revwalk_sorting(
+            git_revwalk* walk,
+            CommitSortStrategies sort
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_sorting(
+            git_revwalk* walk,
+            CommitSortStrategies sort
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_revwalk_simplify_first_parent(git_revwalk* walk);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_revwalk_simplify_first_parent(git_revwalk* walk);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_signature_free(git_signature* signature);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_signature_free(git_signature* signature);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_signature_new(
             out git_signature* signature,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string email,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string email,
             long time,
-            int offset);
+            int offset
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_signature_now(
             out git_signature* signature,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string email);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string email
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_signature_dup(out git_signature* dest, git_signature* sig);
+        internal static extern unsafe int git_signature_dup(
+            out git_signature* dest,
+            git_signature* sig
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_signature_dup(
+            out git_signature* dest,
+            git_signature* sig
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_stash_save(
             out GitOid id,
             git_repository* repo,
             git_signature* stasher,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message,
-            StashModifiers flags);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message,
+            StashModifiers flags
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_stash_cb(
             UIntPtr index,
             IntPtr message,
             ref GitOid stash_id,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_stash_foreach(
             git_repository* repo,
             git_stash_cb callback,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_stash_foreach(
+            git_repository* repo,
+            git_stash_cb callback,
+            IntPtr payload
+        );
+#endif
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_stash_drop(git_repository* repo, UIntPtr index);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_stash_drop(git_repository* repo, UIntPtr index);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_stash_apply(
             git_repository* repo,
             UIntPtr index,
-            GitStashApplyOpts opts);
+            GitStashApplyOpts opts
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static extern unsafe int git_stash_apply(
+            git_repository* repo,
+            UIntPtr index,
+            GitStashApplyOpts opts
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_stash_pop(
             git_repository* repo,
             UIntPtr index,
-            GitStashApplyOpts opts);
+            GitStashApplyOpts opts
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_stash_pop(
+            git_repository* repo,
+            UIntPtr index,
+            GitStashApplyOpts opts
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_status_file(
             out FileStatus statusflags,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath filepath);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath filepath
+        );
 
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_status_list_new(
             out git_status_list* git_status_list,
             git_repository* repo,
-            GitStatusOptions options);
+            GitStatusOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_status_list_new(
+            out git_status_list* git_status_list,
+            git_repository* repo,
+            GitStatusOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_status_list_entrycount(
-            git_status_list* statusList);
+        internal static extern unsafe int git_status_list_entrycount(git_status_list* statusList);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_status_list_entrycount(git_status_list* statusList);
+#endif
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_status_entry* git_status_byindex(
             git_status_list* list,
-            UIntPtr idx);
+            UIntPtr idx
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_status_entry* git_status_byindex(
+            git_status_list* list,
+            UIntPtr idx
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe void git_status_list_free(
-            git_status_list* statusList);
+        internal static extern unsafe void git_status_list_free(git_status_list* statusList);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_status_list_free(git_status_list* statusList);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void git_strarray_free(
-            ref GitStrArray array);
+        internal static extern void git_strarray_free(ref GitStrArray array);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_strarray_free(ref GitStrArray array);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_lookup(
             out git_submodule* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_resolve_url(
             GitBuf buf,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string url);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string url
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_update(
             git_submodule* sm,
             [MarshalAs(UnmanagedType.Bool)] bool init,
-            ref GitSubmoduleUpdateOptions submoduleUpdateOptions);
+            ref GitSubmoduleUpdateOptions submoduleUpdateOptions
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int submodule_callback(
-            IntPtr sm,
-            IntPtr name,
-            IntPtr payload);
+        internal delegate int submodule_callback(IntPtr sm, IntPtr name, IntPtr payload);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_foreach(
             git_repository* repo,
             submodule_callback callback,
-            IntPtr payload);
+            IntPtr payload
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_submodule_foreach(
+            git_repository* repo,
+            submodule_callback callback,
+            IntPtr payload
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_add_to_index(
             git_submodule* submodule,
-            [MarshalAs(UnmanagedType.Bool)] bool write_index);
+            [MarshalAs(UnmanagedType.Bool)] bool write_index
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_submodule_add_to_index(
+            git_submodule* submodule,
+            [MarshalAs(UnmanagedType.Bool)] bool write_index
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_submodule_free(git_submodule* submodule);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_submodule_free(git_submodule* submodule);
+#endif
+
+        //Todo
+        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern unsafe string git_submodule_path(git_submodule* submodule);
+
+        //Todo
+        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
+        internal static extern unsafe string git_submodule_url(git_submodule* submodule);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern unsafe string git_submodule_path(
-            git_submodule* submodule);
+        internal static extern unsafe git_oid* git_submodule_index_id(git_submodule* submodule);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_submodule_index_id(git_submodule* submodule);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
-        internal static extern unsafe string git_submodule_url(
-            git_submodule* submodule);
+        internal static extern unsafe git_oid* git_submodule_head_id(git_submodule* submodule);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_submodule_head_id(git_submodule* submodule);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_oid* git_submodule_index_id(
-            git_submodule* submodule);
+        internal static extern unsafe git_oid* git_submodule_wd_id(git_submodule* submodule);
+#else
 
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_oid* git_submodule_head_id(
-            git_submodule* submodule);
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_submodule_wd_id(git_submodule* submodule);
+#endif
 
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_oid* git_submodule_wd_id(
-            git_submodule* submodule);
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe SubmoduleIgnore git_submodule_ignore(
-            git_submodule* submodule);
+            git_submodule* submodule
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe SubmoduleIgnore git_submodule_ignore(
+            git_submodule* submodule
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe SubmoduleUpdate git_submodule_update_strategy(
-            git_submodule* submodule);
+            git_submodule* submodule
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe SubmoduleUpdate git_submodule_update_strategy(
+            git_submodule* submodule
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe SubmoduleRecurse git_submodule_fetch_recurse_submodules(
-            git_submodule* submodule);
+            git_submodule* submodule
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe SubmoduleRecurse git_submodule_fetch_recurse_submodules(
+            git_submodule* submodule
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_reload(
             git_submodule* submodule,
-            [MarshalAs(UnmanagedType.Bool)] bool force);
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_status(
             out SubmoduleStatus status,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath name,
-            GitSubmoduleIgnore ignore);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictFilePathMarshaler)
+            )]
+                FilePath name,
+            GitSubmoduleIgnore ignore
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_init(
             git_submodule* submodule,
-            [MarshalAs(UnmanagedType.Bool)] bool overwrite);
+            [MarshalAs(UnmanagedType.Bool)] bool overwrite
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tag_annotation_create(
             out GitOid oid,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
             git_object* target,
             git_signature* signature,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tag_create(
             out GitOid oid,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
             git_object* target,
             git_signature* signature,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string message,
-            [MarshalAs(UnmanagedType.Bool)]
-            bool force);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string message,
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tag_create_lightweight(
             out GitOid oid,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
             git_object* target,
-            [MarshalAs(UnmanagedType.Bool)]
-            bool force);
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tag_delete(
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string tagName);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string tagName
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tag_list(out GitStrArray array, git_repository* repo);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_tag_list(out GitStrArray array, git_repository* repo);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_tag_message(git_object* tag);
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_tag_name(git_object* tag);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_signature* git_tag_tagger(git_object* tag);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_signature* git_tag_tagger(git_object* tag);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_tag_target_id(git_object* tag);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_tag_target_id(git_object* tag);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe GitObjectType git_tag_target_type(git_object* tag);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe GitObjectType git_tag_target_type(git_object* tag);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_init();
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_init();
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_libgit2_shutdown();
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_libgit2_shutdown();
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_openssl_set_locking();
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_openssl_set_locking();
+#endif
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate void git_trace_cb(LogLevel level, IntPtr message);
 
+#if NETFRAMEWORK //-- added by PDW
+
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_trace_set(LogLevel level, git_trace_cb trace_cb);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_trace_set(LogLevel level, git_trace_cb trace_cb);
+#endif
+
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal delegate int git_transfer_progress_callback(ref GitTransferProgress stats, IntPtr payload);
+        internal delegate int git_transfer_progress_callback(
+            ref GitTransferProgress stats,
+            IntPtr payload
+        );
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_transport_cb(out IntPtr transport, IntPtr remote, IntPtr payload);
 
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        internal unsafe delegate int git_transport_certificate_check_cb(git_certificate* cert, int valid, IntPtr hostname, IntPtr payload);
+        internal unsafe delegate int git_transport_certificate_check_cb(
+            git_certificate* cert,
+            int valid,
+            IntPtr hostname,
+            IntPtr payload
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transport_register(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string prefix,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string prefix,
             IntPtr transport_cb,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transport_smart(
             out IntPtr transport,
             IntPtr remote,
-            IntPtr definition);
+            IntPtr definition
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_transport_smart(
+            out IntPtr transport,
+            IntPtr remote,
+            IntPtr definition
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transport_smart_certificate_check(
             IntPtr transport,
             IntPtr cert,
             int valid,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string hostname);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string hostname
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transport_smart_credentials(
             out IntPtr cred_out,
             IntPtr transport,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string user,
-            int methods);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string user,
+            int methods
+        );
 
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transport_unregister(
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string prefix);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string prefix
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe uint git_tree_entry_filemode(git_tree_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe uint git_tree_entry_filemode(git_tree_entry* entry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe git_tree_entry* git_tree_entry_byindex(git_object* tree, UIntPtr idx);
+        internal static extern unsafe git_tree_entry* git_tree_entry_byindex(
+            git_object* tree,
+            UIntPtr idx
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_tree_entry* git_tree_entry_byindex(
+            git_object* tree,
+            UIntPtr idx
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_tree_entry_bypath(
             out git_tree_entry* tree,
             git_object* root,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string treeentry_path);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string treeentry_path
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_tree_entry_free(git_tree_entry* treeEntry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_tree_entry_free(git_tree_entry* treeEntry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe git_oid* git_tree_entry_id(git_tree_entry* entry);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe git_oid* git_tree_entry_id(git_tree_entry* entry);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
+        [return: MarshalAs(
+            UnmanagedType.CustomMarshaler,
+            MarshalCookie = UniqueId.UniqueIdentifier,
+            MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
+        )]
         internal static extern unsafe string git_tree_entry_name(git_tree_entry* entry);
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe GitObjectType git_tree_entry_type(git_tree_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe GitObjectType git_tree_entry_type(git_tree_entry* entry);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe UIntPtr git_tree_entrycount(git_object* tree);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe UIntPtr git_tree_entrycount(git_object* tree);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_treebuilder_new(out git_treebuilder* builder, git_repository* repo, IntPtr src);
+        internal static extern unsafe int git_treebuilder_new(
+            out git_treebuilder* builder,
+            git_repository* repo,
+            IntPtr src
+        );
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_treebuilder_new(
+            out git_treebuilder* builder,
+            git_repository* repo,
+            IntPtr src
+        );
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_treebuilder_insert(
             IntPtr entry_out,
             git_treebuilder* builder,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string treeentry_name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string treeentry_name,
             ref GitOid id,
-            uint attributes);
+            uint attributes
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_treebuilder_write(out GitOid id, git_treebuilder* bld);
+        internal static extern unsafe int git_treebuilder_write(
+            out GitOid id,
+            git_treebuilder* bld
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_treebuilder_write(
+            out GitOid id,
+            git_treebuilder* bld
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_treebuilder_free(git_treebuilder* bld);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_treebuilder_free(git_treebuilder* bld);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_is_binary(git_object* blob);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_blob_is_binary(git_object* blob);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_cherrypick(git_repository* repo, git_object* commit, GitCherryPickOptions options);
+        internal static extern unsafe int git_cherrypick(
+            git_repository* repo,
+            git_object* commit,
+            GitCherryPickOptions options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_cherrypick(
+            git_repository* repo,
+            git_object* commit,
+            GitCherryPickOptions options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_cherrypick_commit(out git_index* index,
+        internal static extern unsafe int git_cherrypick_commit(
+            out git_index* index,
             git_repository* repo,
             git_object* cherrypick_commit,
             git_object* our_commit,
             uint mainline,
-            ref GitMergeOpts options);
+            ref GitMergeOpts options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_cherrypick_commit(
+            out git_index* index,
+            git_repository* repo,
+            git_object* cherrypick_commit,
+            git_object* our_commit,
+            uint mainline,
+            ref GitMergeOpts options
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_transaction_commit(IntPtr txn);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_transaction_commit(IntPtr txn);
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void git_transaction_free(IntPtr txn);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial void git_transaction_free(IntPtr txn);
+#endif
+
+        //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int url_resolve_callback(
             IntPtr url_resolved,
             IntPtr url,
             int direction,
-            IntPtr payload);
+            IntPtr payload
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe void git_worktree_free(git_worktree* worktree);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe void git_worktree_free(git_worktree* worktree);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_lookup(
             out git_worktree* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_list(
             out GitStrArray array,
-            git_repository* repo);
+            git_repository* repo
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_worktree_list(
+            out GitStrArray array,
+            git_repository* repo
+        );
+#endif
+
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_open_from_worktree(
             out git_repository* repository,
-            git_worktree* worktree);
+            git_worktree* worktree
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_repository_open_from_worktree(
+            out git_repository* repository,
+            git_worktree* worktree
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_is_locked(
             GitBuf reason,
-            git_worktree* worktree);
+            git_worktree* worktree
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_worktree_is_locked(
+            GitBuf reason,
+            git_worktree* worktree
+        );
+#endif
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_worktree_validate(
-            git_worktree* worktree);
+        internal static extern unsafe int git_worktree_validate(git_worktree* worktree);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_worktree_validate(git_worktree* worktree);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_lock(
             git_worktree* worktree,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string reason);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string reason
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_worktree_unlock(
-            git_worktree* worktree);
+        internal static extern unsafe int git_worktree_unlock(git_worktree* worktree);
+#else
 
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_worktree_unlock(git_worktree* worktree);
+#endif
+
+        //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_add(
             out git_worktree* reference,
             git_repository* repo,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string name,
-            [MarshalAs(UnmanagedType.CustomMarshaler, MarshalCookie = UniqueId.UniqueIdentifier, MarshalTypeRef = typeof(StrictUtf8Marshaler))] string path,
-            git_worktree_add_options options);
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string name,
+            [MarshalAs(
+                UnmanagedType.CustomMarshaler,
+                MarshalCookie = UniqueId.UniqueIdentifier,
+                MarshalTypeRef = typeof(StrictUtf8Marshaler)
+            )]
+                string path,
+            git_worktree_add_options options
+        );
+
+#if NETFRAMEWORK //-- added by PDW
 
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_worktree_prune(
             git_worktree* worktree,
-            git_worktree_prune_options options);
+            git_worktree_prune_options options
+        );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial unsafe int git_worktree_prune(
+            git_worktree* worktree,
+            git_worktree_prune_options options
+        );
+#endif
+
     }
 }
