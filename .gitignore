@@ -40,3 +40,10 @@ _ReSharper*/
 _NCrunch_LibGit2Sharp/
 artifacts/
 worktree.playlist
+
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+local-feed/
