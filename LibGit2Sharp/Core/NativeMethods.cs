@@ -197,17 +197,26 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial GitError* git_error_last();
 #endif
 
-        //TODO
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_error_set_str(
             GitErrorCategory error_class,
             [MarshalAs(
                 UnmanagedType.CustomMarshaler,
                 MarshalCookie = UniqueId.UniqueIdentifier,
-                MarshalTypeRef = typeof(StrictUtf8Marshaler)
-            )]
-                string errorString
-        );
+                MarshalTypeRef = typeof(StrictUtf8Marshaler))]
+                string errorString);
+
+#else
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_error_set_str(
+            GitErrorCategory error_class,
+            [MarshalUsing(typeof(StrictUtf8Marshaller))] string errorString);
+#endif
+
+
+
 
 #if NETFRAMEWORK //-- added by PDW
 
