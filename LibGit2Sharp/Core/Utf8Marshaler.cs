@@ -96,32 +96,27 @@ namespace LibGit2Sharp.Core
         // Same encoding as StrictUtf8Marshaler: UTF-8, no BOM, throw on invalid chars
         private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
 
-        public ref struct ManagedToUnmanagedIn
+        public static byte* ConvertToUnmanaged(string? managed)
         {
-            private byte* _value;
-
-            public void FromManaged(string? managed)
+            if (managed is null)
             {
-                if (managed is null)
-                {
-                    _value = null;
-                    return;
-                }
-
-                // Reuse existing conversion logic
-                _value = (byte*)StrictUtf8Marshaler.FromManaged(managed).ToPointer();
+                return null;
             }
 
-            public byte* ToUnmanaged() => _value;
+            return (byte*)EncodingMarshaler.FromManaged(Encoding, managed).ToPointer();
+        }
 
-            public void Free()
+        public static void Free(byte* unmanaged)
+        {
+            if (unmanaged != null)
             {
-                if (_value != null)
-                {
-                    EncodingMarshaler.Cleanup(new IntPtr(_value));
-                    _value = null;
-                }
+                EncodingMarshaler.Cleanup(new IntPtr(unmanaged));
             }
+        }
+
+        public static IntPtr FromManaged(string value)
+        {
+            return EncodingMarshaler.FromManaged(Encoding, value);
         }
     }
 

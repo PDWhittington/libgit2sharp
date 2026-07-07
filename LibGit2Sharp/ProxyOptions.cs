@@ -40,7 +40,11 @@ namespace LibGit2Sharp
 
             if (Url is not null)
             {
+#if NETFRAMEWORK
                 gitProxyOptions.Url = StrictUtf8Marshaler.FromManaged(Url);
+#else
+                gitProxyOptions.Url = StrictUtf8Marshaller.FromManaged(Url);
+#endif
             }
 
             if (CredentialsProvider is not null)

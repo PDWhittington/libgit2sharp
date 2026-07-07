@@ -818,7 +818,11 @@ namespace LibGit2Sharp
 
                 try
                 {
+#if NETFRAMEWORK
                     cloneOpts.CheckoutBranch = StrictUtf8Marshaler.FromManaged(options.BranchName);
+#else
+                    cloneOpts.CheckoutBranch = StrictUtf8Marshaller.FromManaged(options.BranchName);
+#endif
 
                     using (RepositoryHandle repo = Proxy.git_clone(sourceUrl, workdirPath, ref cloneOpts))
                     {

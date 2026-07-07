@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace LibGit2Sharp.Core
 {
@@ -46,6 +47,7 @@ namespace LibGit2Sharp.Core
     ///                MarshalCookie = UniqueId.UniqueIdentifier,
     ///                MarshalTypeRef = typeof(StrictFilePathMarshaler))] FilePath indexpath);
     /// </summary>
+#if NETFRAMEWORK
     internal class StrictFilePathMarshaler : StrictUtf8Marshaler
     {
         private static readonly StrictFilePathMarshaler staticInstance = new StrictFilePathMarshaler();
@@ -88,6 +90,22 @@ namespace LibGit2Sharp.Core
             return StrictUtf8Marshaler.FromManaged(filePath.Posix);
         }
     }
+#else
+    internal static class StrictFilePathMarshaler
+    {
+        private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
+
+        public static IntPtr FromManaged(FilePath filePath)
+        {
+            if (filePath == null)
+            {
+                return IntPtr.Zero;
+            }
+
+            return EncodingMarshaler.FromManaged(Encoding, filePath.Posix);
+        }
+    }
+#endif
 
     /// <summary>
     /// This marshaler is to be used for capturing a UTF-8 string allocated by libgit2 and
