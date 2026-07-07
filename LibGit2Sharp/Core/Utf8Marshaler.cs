@@ -3,6 +3,10 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 
+#if !NETFRAMEWORK
+using System.Runtime.InteropServices.Marshalling;
+#endif
+
 namespace LibGit2Sharp.Core
 {
     /// <summary>
@@ -46,6 +50,8 @@ namespace LibGit2Sharp.Core
     ///                MarshalCookie = UniqueId.UniqueIdentifier,
     ///                MarshalTypeRef = typeof(StrictUtf8Marshaler))] String tagName);
     /// </summary>
+    #if NETFRAMEWORK
+
     internal class StrictUtf8Marshaler : EncodingMarshaler
     {
         private static readonly StrictUtf8Marshaler staticInstance;
@@ -81,6 +87,47 @@ namespace LibGit2Sharp.Core
             return FromManaged(encoding, value);
         }
     }
+
+    #else
+
+    [CustomMarshaller(typeof(string), MarshalMode.ManagedToUnmanagedIn, typeof(StrictUtf8Marshaller))]
+    internal static unsafe class StrictUtf8Marshaller
+    {
+        // Same encoding as StrictUtf8Marshaler: UTF-8, no BOM, throw on invalid chars
+        private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
+
+        public ref struct ManagedToUnmanagedIn
+        {
+            private byte* _value;
+
+            public void FromManaged(string? managed)
+            {
+                if (managed is null)
+                {
+                    _value = null;
+                    return;
+                }
+
+                // Reuse existing conversion logic
+                _value = (byte*)StrictUtf8Marshaler.FromManaged(managed).ToPointer();
+            }
+
+            public byte* ToUnmanaged() => _value;
+
+            public void Free()
+            {
+                if (_value != null)
+                {
+                    EncodingMarshaler.Cleanup(new IntPtr(_value));
+                    _value = null;
+                }
+            }
+        }
+    }
+
+    #endif
+
+
 
     /// <summary>
     /// This marshaler is to be used for capturing a UTF-8 string allocated by libgit2 and
