@@ -10,6 +10,8 @@ TYPE_TO_MARSHALLER = {
     "GitCheckoutOpts": "GitCheckoutOptsMarshaller",
     "GitCherryPickOptions": "GitCherryPickOptionsMarshaller",
     "GitCloneOptions": "GitCloneOptionsMarshaller",
+    "GitDescribeFormatOptions": "GitDescribeFormatOptionsMarshaller",
+    "GitDescribeOptions": "GitDescribeOptionsMarshaller",
     "GitDiffFindOptions": "GitDiffFindOptionsMarshaller",
     "GitDiffOptions": "GitDiffOptionsMarshaller",
     "GitFetchOptions": "GitFetchOptionsMarshaller",

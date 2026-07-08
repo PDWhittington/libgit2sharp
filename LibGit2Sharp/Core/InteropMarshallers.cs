@@ -96,6 +96,34 @@ namespace LibGit2Sharp.Core
             InMarshallerClass<GitDiffFindOptions>.Free(unmanaged);
     }
 
+    [CustomMarshaller(typeof(GitDescribeFormatOptions), MarshalMode.ManagedToUnmanagedIn, typeof(GitDescribeFormatOptionsMarshaller))]
+    [CustomMarshaller(typeof(GitDescribeFormatOptions), MarshalMode.ManagedToUnmanagedRef, typeof(GitDescribeFormatOptionsMarshaller))]
+    internal static unsafe class GitDescribeFormatOptionsMarshaller
+    {
+        public static byte* ConvertToUnmanaged(GitDescribeFormatOptions managed) =>
+            InMarshaller<GitDescribeFormatOptions>.ConvertToUnmanaged(managed);
+
+        public static GitDescribeFormatOptions ConvertToManaged(byte* unmanaged) =>
+            RefMarshaller<GitDescribeFormatOptions>.ConvertToManaged(unmanaged);
+
+        public static void Free(byte* unmanaged) =>
+            InMarshaller<GitDescribeFormatOptions>.Free(unmanaged);
+    }
+
+    [CustomMarshaller(typeof(GitDescribeOptions), MarshalMode.ManagedToUnmanagedIn, typeof(GitDescribeOptionsMarshaller))]
+    [CustomMarshaller(typeof(GitDescribeOptions), MarshalMode.ManagedToUnmanagedRef, typeof(GitDescribeOptionsMarshaller))]
+    internal static unsafe class GitDescribeOptionsMarshaller
+    {
+        public static byte* ConvertToUnmanaged(GitDescribeOptions managed) =>
+            InMarshaller<GitDescribeOptions>.ConvertToUnmanaged(managed);
+
+        public static GitDescribeOptions ConvertToManaged(byte* unmanaged) =>
+            RefMarshaller<GitDescribeOptions>.ConvertToManaged(unmanaged);
+
+        public static void Free(byte* unmanaged) =>
+            InMarshaller<GitDescribeOptions>.Free(unmanaged);
+    }
+
     [CustomMarshaller(typeof(GitDiffOptions), MarshalMode.ManagedToUnmanagedIn, typeof(GitDiffOptionsMarshaller))]
     internal static unsafe class GitDiffOptionsMarshaller
     {

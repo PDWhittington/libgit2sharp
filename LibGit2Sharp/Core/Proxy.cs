@@ -2114,17 +2114,29 @@ namespace LibGit2Sharp.Core
 
         public static unsafe bool git_refspec_force(IntPtr refSpec)
         {
+#if NETFRAMEWORK
             return NativeMethods.git_refspec_force(refSpec);
+#else
+            return NativeMethods.git_refspec_force(refSpec) != 0;
+#endif
         }
 
         public static bool git_refspec_src_matches(IntPtr refspec, string reference)
         {
+#if NETFRAMEWORK
             return NativeMethods.git_refspec_src_matches(refspec, reference);
+#else
+            return NativeMethods.git_refspec_src_matches(refspec, reference) != 0;
+#endif
         }
 
         public static bool git_refspec_dst_matches(IntPtr refspec, string reference)
         {
+#if NETFRAMEWORK
             return NativeMethods.git_refspec_dst_matches(refspec, reference);
+#else
+            return NativeMethods.git_refspec_dst_matches(refspec, reference) != 0;
+#endif
         }
 
         #endregion

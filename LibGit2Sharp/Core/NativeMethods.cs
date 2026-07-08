@@ -1728,7 +1728,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_describe_commit(
             out git_describe_result* describe,
             git_object* committish,
-            ref GitDescribeOptions options
+            [MarshalUsing(typeof(GitDescribeOptionsMarshaller))] ref GitDescribeOptions options
         );
 #endif
 
@@ -1748,7 +1748,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_describe_format(
             [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_describe_result* describe,
-            ref GitDescribeFormatOptions options
+            [MarshalUsing(typeof(GitDescribeFormatOptionsMarshaller))] ref GitDescribeFormatOptions options
         );
 #endif
 
@@ -4598,7 +4598,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial bool git_refspec_force(IntPtr refSpec);
+        internal static partial int git_refspec_force(IntPtr refSpec);
 #endif
 
 
@@ -4617,7 +4617,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial bool git_refspec_src_matches(
+        internal static partial int git_refspec_src_matches(
             IntPtr refspec,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string reference
         );
@@ -4639,7 +4639,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial bool git_refspec_dst_matches(
+        internal static partial int git_refspec_dst_matches(
             IntPtr refspec,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string reference
         );
