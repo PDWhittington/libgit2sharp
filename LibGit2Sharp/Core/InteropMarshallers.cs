@@ -1,12 +1,14 @@
 #if !NETFRAMEWORK
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 using LibGit2Sharp.Core.Handles;
 
 namespace LibGit2Sharp.Core
 {
-    internal static unsafe class InMarshaller<T> where T : notnull
+    internal static unsafe class InMarshaller<[DynamicallyAccessedMembers(InteropStructureMarshaller.MarshalledMembers)] T>
+        where T : notnull
     {
         public static byte* ConvertToUnmanaged(T managed) =>
             InteropStructureMarshaller.ConvertToUnmanaged(managed);
@@ -15,16 +17,18 @@ namespace LibGit2Sharp.Core
             InteropStructureMarshaller.Free<T>(unmanaged);
     }
 
-    internal static unsafe class InMarshallerClass<T> where T : class
+    internal static unsafe class InMarshallerClass<[DynamicallyAccessedMembers(InteropStructureMarshaller.MarshalledMembers)] T>
+        where T : class
     {
-        public static byte* ConvertToUnmanaged(T? managed) =>
+        public static byte* ConvertToUnmanaged(T managed) =>
             InteropStructureMarshaller.ConvertToUnmanagedClass(managed);
 
         public static void Free(byte* unmanaged) =>
             InteropStructureMarshaller.Free<T>(unmanaged);
     }
 
-    internal static unsafe class RefMarshaller<T> where T : notnull
+    internal static unsafe class RefMarshaller<[DynamicallyAccessedMembers(InteropStructureMarshaller.MarshalledMembers)] T>
+        where T : notnull
     {
         public static byte* ConvertToUnmanaged(T managed) =>
             InteropStructureMarshaller.ConvertToUnmanaged(managed);
@@ -36,7 +40,8 @@ namespace LibGit2Sharp.Core
             InteropStructureMarshaller.Free<T>(unmanaged);
     }
 
-    internal static unsafe class RefMarshallerClass<T> where T : class
+    internal static unsafe class RefMarshallerClass<[DynamicallyAccessedMembers(InteropStructureMarshaller.MarshalledMembers)] T>
+        where T : class
     {
         public static byte* ConvertToUnmanaged(T managed) =>
             InteropStructureMarshaller.ConvertToUnmanaged(managed);

@@ -1,5 +1,6 @@
 #if !NETFRAMEWORK
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace LibGit2Sharp.Core
@@ -10,7 +11,12 @@ namespace LibGit2Sharp.Core
     /// </summary>
     internal static unsafe class InteropStructureMarshaller
     {
-        public static byte* ConvertToUnmanaged<T>(T managed) where T : notnull
+        internal const DynamicallyAccessedMemberTypes MarshalledMembers =
+            DynamicallyAccessedMemberTypes.PublicConstructors |
+            DynamicallyAccessedMemberTypes.NonPublicConstructors;
+
+        public static byte* ConvertToUnmanaged<[DynamicallyAccessedMembers(MarshalledMembers)] T>(T managed)
+            where T : notnull
         {
             int size = Marshal.SizeOf<T>();
             byte* native = (byte*)Marshal.AllocHGlobal(size).ToPointer();
@@ -18,7 +24,8 @@ namespace LibGit2Sharp.Core
             return native;
         }
 
-        public static byte* ConvertToUnmanagedClass<T>(T? managed) where T : class
+        public static byte* ConvertToUnmanagedClass<[DynamicallyAccessedMembers(MarshalledMembers)] T>(T managed)
+            where T : class
         {
             if (managed is null)
             {
@@ -28,12 +35,14 @@ namespace LibGit2Sharp.Core
             return ConvertToUnmanaged(managed);
         }
 
-        public static T ConvertToManaged<T>(byte* unmanaged) where T : notnull
+        public static T ConvertToManaged<[DynamicallyAccessedMembers(MarshalledMembers)] T>(byte* unmanaged)
+            where T : notnull
         {
             return Marshal.PtrToStructure<T>((IntPtr)unmanaged);
         }
 
-        public static void Free<T>(byte* unmanaged) where T : notnull
+        public static void Free<[DynamicallyAccessedMembers(MarshalledMembers)] T>(byte* unmanaged)
+            where T : notnull
         {
             if (unmanaged == null)
             {

@@ -41,7 +41,7 @@ namespace LibGit2Sharp.Core
     [CustomMarshaller(typeof(FilePath), MarshalMode.ManagedToUnmanagedOut, typeof(LaxFilePathNoCleanupMarshaller))]
     internal static unsafe class LaxFilePathNoCleanupMarshaller
     {
-        public static FilePath? ConvertToManaged(byte* unmanaged)
+        public static FilePath ConvertToManaged(byte* unmanaged)
         {
             if (unmanaged == null)
             {
@@ -116,7 +116,7 @@ namespace LibGit2Sharp.Core
     {
         private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
 
-        public static byte* ConvertToUnmanaged(FilePath? managed)
+        public static byte* ConvertToUnmanaged(FilePath managed)
         {
             if (managed is null)
             {

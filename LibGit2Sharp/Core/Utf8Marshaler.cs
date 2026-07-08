@@ -41,7 +41,7 @@ namespace LibGit2Sharp.Core
     [CustomMarshaller(typeof(string), MarshalMode.UnmanagedToManagedIn, typeof(LaxUtf8NoCleanupMarshaller))]
     internal static unsafe class LaxUtf8NoCleanupMarshaller
     {
-        public static string? ConvertToManaged(byte* unmanaged)
+        public static string ConvertToManaged(byte* unmanaged)
         {
             if (unmanaged == null)
             {
@@ -128,7 +128,7 @@ namespace LibGit2Sharp.Core
         // Same encoding as StrictUtf8Marshaler: UTF-8, no BOM, throw on invalid chars
         private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
 
-        public static byte* ConvertToUnmanaged(string? managed)
+        public static byte* ConvertToUnmanaged(string managed)
         {
             if (managed is null)
             {
