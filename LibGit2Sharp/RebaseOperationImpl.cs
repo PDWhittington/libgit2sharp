@@ -90,7 +90,12 @@ namespace LibGit2Sharp
 
             RebaseStepInfo stepToApplyInfo = new RebaseStepInfo(rebaseOp->type,
                                                                 repository.Lookup<Commit>(idOfCommitBeingRebased),
-                                                                LaxUtf8NoCleanupMarshaler.FromNative(rebaseOp->exec));
+#if NETFRAMEWORK
+                                                                LaxUtf8NoCleanupMarshaler.FromNative(rebaseOp->exec)
+#else
+                                                                LaxUtf8NoCleanupMarshaller.FromNative(rebaseOp->exec)
+#endif
+                                                                );
 
             // Report the rebase step we are about to perform.
             if (options.RebaseStepStarting != null)

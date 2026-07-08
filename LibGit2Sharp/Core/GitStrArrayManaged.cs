@@ -23,7 +23,11 @@ namespace LibGit2Sharp.Core
 
         public static GitStrArrayManaged BuildFrom(FilePath[] paths)
         {
+#if NETFRAMEWORK
             return BuildFrom(paths, StrictFilePathMarshaler.FromManaged);
+#else
+            return BuildFrom(paths, StrictFilePathMarshaller.FromManaged);
+#endif
         }
 
         private static GitStrArrayManaged BuildFrom<T>(T[] input, Func<T, IntPtr> marshaler)

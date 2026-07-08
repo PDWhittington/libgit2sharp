@@ -281,7 +281,7 @@ namespace LibGit2Sharp.Core
             out git_blame* blame,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string path,
-            git_blame_options options
+            [MarshalUsing(typeof(GitBlameOptionsMarshaller))] git_blame_options options
         );
 #endif
 
@@ -298,6 +298,7 @@ namespace LibGit2Sharp.Core
 #endif
 
         //TODO
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_create_from_disk(
             ref GitOid id,
@@ -309,8 +310,20 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath path
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_blob_create_from_disk(
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
+            git_repository* repo,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path
+        );
+#endif
+
 
         //TODO
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_blob_create_from_workdir(
             ref GitOid id,
@@ -322,6 +335,17 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath relative_path
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_blob_create_from_workdir(
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
+            git_repository* repo,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath relative_path
+        );
+#endif
+
 
 #if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -359,7 +383,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static partial int git_blob_create_from_stream_commit(
-            ref GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid,
             IntPtr stream
         );
 #endif
@@ -382,7 +406,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_blob_filtered_content(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_object* blob,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string as_path,
             [MarshalAs(UnmanagedType.Bool)] bool check_for_binary_data
@@ -551,7 +575,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_branch_remote_name(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string canonical_branch_name
         );
@@ -588,7 +612,7 @@ namespace LibGit2Sharp.Core
             git_annotated_commit* branch,
             git_annotated_commit* upstream,
             git_annotated_commit* onto,
-            GitRebaseOptions options
+            [MarshalUsing(typeof(GitRebaseOptionsMarshaller))] GitRebaseOptions options
         );
 #endif
 
@@ -607,7 +631,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_rebase_open(
             out git_rebase* rebase,
             git_repository* repo,
-            GitRebaseOptions options
+            [MarshalUsing(typeof(GitRebaseOptionsMarshaller))] GitRebaseOptions options
         );
 #endif
 
@@ -682,7 +706,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_rebase_commit(
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             git_rebase* rebase,
             git_signature* author,
             git_signature* committer,
@@ -762,6 +786,7 @@ namespace LibGit2Sharp.Core
 
 
         //Todo
+#if NETFRAMEWORK
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate int git_remote_rename_problem_cb(
             [MarshalAs(
@@ -772,6 +797,13 @@ namespace LibGit2Sharp.Core
                 string problematic_refspec,
             IntPtr payload
         );
+#else
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        internal delegate int git_remote_rename_problem_cb(
+            [MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] string problematic_refspec,
+            IntPtr payload
+        );
+#endif
 
 #if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -790,7 +822,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_branch_upstream_name(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string referenceName
         );
@@ -805,7 +837,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial void git_buf_dispose(GitBuf buf);
+        internal static partial void git_buf_dispose([MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -823,7 +855,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_checkout_tree(
             git_repository* repo,
             git_object* treeish,
-            ref GitCheckoutOpts opts
+            [MarshalUsing(typeof(GitCheckoutOptsMarshaller))] ref GitCheckoutOpts opts
         );
 #endif
 
@@ -842,7 +874,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_checkout_index(
             git_repository* repo,
             git_object* treeish,
-            ref GitCheckoutOpts opts
+            [MarshalUsing(typeof(GitCheckoutOptsMarshaller))] ref GitCheckoutOpts opts
         );
 #endif
 
@@ -871,13 +903,8 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_clone(
             out git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string origin_url,
-            [MarshalAs(
-                UnmanagedType.CustomMarshaler,
-                MarshalCookie = UniqueId.UniqueIdentifier,
-                MarshalTypeRef = typeof(StrictFilePathMarshaler)
-            )]
-                FilePath workdir_path,
-            ref GitCloneOptions opts
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath workdir_path,
+            [MarshalUsing(typeof(GitCloneOptionsMarshaller))] ref GitCloneOptions opts
         );
 #endif
 
@@ -937,14 +964,14 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_commit_create_from_ids(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string updateRef,
             git_signature* author,
             git_signature* committer,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string encoding,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string message,
-            ref GitOid tree,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid tree,
             UIntPtr parentCount,
             [MarshalAs(UnmanagedType.LPArray)] [In] IntPtr[] parents
         );
@@ -979,7 +1006,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_commit_create_buffer(
-            GitBuf res,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf res,
             git_repository* repo,
             git_signature* author,
             git_signature* committer,
@@ -1021,7 +1048,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_commit_create_with_signature(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string commit_content,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string signature,
@@ -1030,7 +1057,7 @@ namespace LibGit2Sharp.Core
 #endif
 
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -1038,8 +1065,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_commit_message(git_object* commit);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_commit_message(git_object* commit);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -1047,8 +1081,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_commit_summary(git_object* commit);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_commit_summary(git_object* commit);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -1056,6 +1097,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_commit_message_encoding(git_object* commit);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_commit_message_encoding(git_object* commit);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -1106,10 +1154,10 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_commit_extract_signature(
-            GitBuf signature,
-            GitBuf signed_data,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf signature,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf signed_data,
             git_repository* repo,
-            ref GitOid commit_id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid commit_id,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string field
         );
 #endif
@@ -1220,7 +1268,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_config_find_global(GitBuf global_config_path);
+        internal static partial int git_config_find_global([MarshalUsing(typeof(GitBufMarshaller))] GitBuf global_config_path);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -1230,7 +1278,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_config_find_system(GitBuf system_config_path);
+        internal static partial int git_config_find_system([MarshalUsing(typeof(GitBufMarshaller))] GitBuf system_config_path);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -1241,7 +1289,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_config_find_xdg(GitBuf xdg_config_path);
+        internal static partial int git_config_find_xdg([MarshalUsing(typeof(GitBufMarshaller))] GitBuf xdg_config_path);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -1252,7 +1300,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_config_find_programdata(GitBuf programdata_config_path);
+        internal static partial int git_config_find_programdata([MarshalUsing(typeof(GitBufMarshaller))] GitBuf programdata_config_path);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -1300,7 +1348,7 @@ namespace LibGit2Sharp.Core
 #endif
 
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_config_add_file_ondisk(
             git_config* cfg,
@@ -1314,6 +1362,19 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             [MarshalAs(UnmanagedType.Bool)] bool force
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_config_add_file_ondisk(
+            git_config* cfg,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path,
+            uint level,
+            git_repository* repo,
+            [MarshalAs(UnmanagedType.Bool)] bool force
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -1685,7 +1746,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_describe_format(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_describe_result* describe,
             ref GitDescribeFormatOptions options
         );
@@ -1732,7 +1793,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* oldTree,
             git_object* newTree,
-            GitDiffOptions options
+            [MarshalUsing(typeof(GitDiffOptionsMarshaller))] GitDiffOptions options
         );
 #endif
 
@@ -1755,7 +1816,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* oldTree,
             git_index* index,
-            GitDiffOptions options
+            [MarshalUsing(typeof(GitDiffOptionsMarshaller))] GitDiffOptions options
         );
 #endif
 
@@ -1787,7 +1848,7 @@ namespace LibGit2Sharp.Core
             out git_diff* diff,
             git_repository* repo,
             git_index* index,
-            GitDiffOptions options
+            [MarshalUsing(typeof(GitDiffOptionsMarshaller))] GitDiffOptions options
         );
 #endif
 
@@ -1808,7 +1869,7 @@ namespace LibGit2Sharp.Core
             out git_diff* diff,
             git_repository* repo,
             git_object* oldTree,
-            GitDiffOptions options
+            [MarshalUsing(typeof(GitDiffOptionsMarshaller))] GitDiffOptions options
         );
 #endif
 
@@ -1878,7 +1939,7 @@ namespace LibGit2Sharp.Core
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string old_as_path,
             git_object* newBlob,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string new_as_path,
-            GitDiffOptions options,
+            [MarshalUsing(typeof(GitDiffOptionsMarshaller))] GitDiffOptions options,
             git_diff_file_cb fileCallback,
             git_diff_binary_cb binaryCallback,
             git_diff_hunk_cb hunkCallback,
@@ -1927,7 +1988,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_diff_find_similar(
             git_diff* diff,
-            GitDiffFindOptions options
+            [MarshalUsing(typeof(GitDiffFindOptionsMarshaller))] GitDiffFindOptions options
         );
 #endif
 
@@ -2043,7 +2104,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_libgit2_opts(int option, uint level, GitBuf buf);
+        internal static partial int git_libgit2_opts(int option, uint level, [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf);
 #endif
 
         // git_libgit2_opts(GIT_OPT_SET_SEARCH_PATH, int level, const char *path)
@@ -2119,7 +2180,7 @@ namespace LibGit2Sharp.Core
         // git_libgit2_opts(GIT_OPT_GET_USER_AGENT, git_buf *buf)
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static partial int git_libgit2_opts(int option, GitBuf buf);
+        internal static partial int git_libgit2_opts(int option, [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -2201,7 +2262,7 @@ namespace LibGit2Sharp.Core
             IntPtr nop7,
             IntPtr nop8,
             uint level,
-            GitBuf buf
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf
         );
 #endif
 
@@ -2359,7 +2420,7 @@ namespace LibGit2Sharp.Core
             IntPtr nop6,
             IntPtr nop7,
             IntPtr nop8,
-            GitBuf buf
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf
         );
 #endif
 
@@ -2497,8 +2558,8 @@ namespace LibGit2Sharp.Core
             out UIntPtr ahead,
             out UIntPtr behind,
             git_repository* repo,
-            ref GitOid one,
-            ref GitOid two
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid one,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid two
         );
 #endif
 
@@ -2516,8 +2577,8 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_graph_descendant_of(
             git_repository* repo,
-            ref GitOid commit,
-            ref GitOid ancestor
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid commit,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid ancestor
         );
 #endif
 
@@ -2589,18 +2650,14 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath indexpath);
 #else
-        [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern unsafe int git_index_open(
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_index_open(
             out git_index* index,
-            [MarshalAs(
-                UnmanagedType.CustomMarshaler,
-                MarshalCookie = UniqueId.UniqueIdentifier,
-                MarshalTypeRef = typeof(StrictFilePathMarshaler)
-            )]
-                FilePath indexpath);
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath indexpath);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_index_add_bypath(
             git_index* index,
@@ -2611,6 +2668,16 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath path
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_index_add_bypath(
+            git_index* index,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -2921,7 +2988,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_index_write_tree(
-            out GitOid treeOid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid treeOid,
             git_index* index
         );
 #endif
@@ -2939,7 +3006,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_index_write_tree_to(
-            out GitOid treeOid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid treeOid,
             git_index* index,
             git_repository* repo
         );
@@ -3032,7 +3099,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string branch_name,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string remote_url,
-            ref GitOid oid
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid
         );
 #endif
 
@@ -3077,7 +3144,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_annotated_commit_lookup(
             out git_annotated_commit* annotatedCommit,
             git_repository* repo,
-            ref GitOid id
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id
         );
 #endif
 
@@ -3115,8 +3182,8 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             [In] IntPtr[] their_heads,
             UIntPtr their_heads_len,
-            ref GitMergeOpts merge_opts,
-            ref GitCheckoutOpts checkout_opts
+            [MarshalUsing(typeof(GitMergeOptsMarshaller))] ref GitMergeOpts merge_opts,
+            [MarshalUsing(typeof(GitCheckoutOptsMarshaller))] ref GitCheckoutOpts checkout_opts
         );
 #endif
 
@@ -3139,7 +3206,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* our_commit,
             git_object* their_commit,
-            ref GitMergeOpts merge_opts
+            [MarshalUsing(typeof(GitMergeOptsMarshaller))] ref GitMergeOpts merge_opts
         );
 #endif
 
@@ -3195,7 +3262,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static partial int git_message_prettify(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string message,
             [MarshalAs(UnmanagedType.Bool)] bool strip_comments,
             sbyte comment_char
@@ -3230,12 +3297,12 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_note_create(
-            out GitOid noteOid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid noteOid,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string notes_ref,
             git_signature* author,
             git_signature* committer,
-            ref GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string note,
             int force
         );
@@ -3253,7 +3320,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial void git_note_free(git_note* note);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -3261,6 +3328,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_note_message(git_note* note);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_note_message(git_note* note);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -3294,7 +3368,7 @@ namespace LibGit2Sharp.Core
             out git_note* note,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string notes_ref,
-            ref GitOid oid
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid
         );
 #endif
 
@@ -3322,7 +3396,7 @@ namespace LibGit2Sharp.Core
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string notes_ref,
             git_signature* author,
             git_signature* committer,
-            ref GitOid oid
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid
         );
 #endif
 
@@ -3339,7 +3413,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_note_default_ref(
-            GitBuf notes_ref,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf notes_ref,
             git_repository* repo
         );
 #endif
@@ -3416,7 +3490,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static unsafe partial int git_odb_exists(git_odb* odb, ref GitOid id);
+        internal static unsafe partial int git_odb_exists(git_odb* odb, [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id);
 #endif
 
         //Todo
@@ -3493,7 +3567,7 @@ namespace LibGit2Sharp.Core
             out UIntPtr len_out,
             out GitObjectType type,
             git_odb* odb,
-            ref GitOid id
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id
         );
 #endif
 
@@ -3539,7 +3613,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_odb_stream_finalize_write(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_odb_stream* stream
         );
 #endif
@@ -3570,7 +3644,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_odb_write(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_odb* odb,
             byte* data,
             UIntPtr len,
@@ -3605,7 +3679,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_object_lookup(
             out git_object* obj,
             git_repository* repo,
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             GitObjectType type
         );
 #endif
@@ -3637,7 +3711,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static unsafe partial int git_object_short_id(GitBuf buf, git_object* obj);
+        internal static unsafe partial int git_object_short_id([MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf, git_object* obj);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -3772,7 +3846,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_packbuilder_insert(
             git_packbuilder* packbuilder,
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name
         );
 #endif
@@ -3791,7 +3865,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_packbuilder_insert_commit(
             git_packbuilder* packbuilder,
-            ref GitOid id
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id
         );
 #endif
 
@@ -3813,7 +3887,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_packbuilder_insert_recur(
             git_packbuilder* packbuilder,
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name
         );
 #endif
@@ -3832,7 +3906,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_packbuilder_insert_tree(
             git_packbuilder* packbuilder,
-            ref GitOid id
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id
         );
 #endif
 
@@ -3885,7 +3959,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_packbuilder_write(
             git_packbuilder* packbuilder,
@@ -3899,6 +3973,19 @@ namespace LibGit2Sharp.Core
             IntPtr progressCallback,
             IntPtr payload
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_packbuilder_write(
+            git_packbuilder* packbuilder,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path,
+            uint mode,
+            IntPtr progressCallback,
+            IntPtr payload
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -3939,7 +4026,7 @@ namespace LibGit2Sharp.Core
             out git_reference* reference,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name,
-            ref GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid oid,
             [MarshalAs(UnmanagedType.Bool)] bool force,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string log_message
         );
@@ -4088,7 +4175,7 @@ namespace LibGit2Sharp.Core
 #endif
 
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4096,6 +4183,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_reference_name(git_reference* reference);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_reference_name(git_reference* reference);
+#endif
+
 
 #if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -4183,7 +4277,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_reference_set_target(
             out git_reference* ref_out,
             git_reference* reference,
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string log_message
         );
 #endif
@@ -4220,7 +4314,7 @@ namespace LibGit2Sharp.Core
 #endif
 
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4230,6 +4324,15 @@ namespace LibGit2Sharp.Core
         internal static extern unsafe string git_reference_symbolic_target(
             git_reference* reference
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_reference_symbolic_target(
+            git_reference* reference
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -4364,7 +4467,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4372,6 +4475,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_reflog_entry_message(git_reflog_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_reflog_entry_message(git_reflog_entry* entry);
+#endif
+
 
 #if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -4390,7 +4500,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static partial int git_refspec_transform(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             IntPtr refspec,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name
         );
@@ -4414,14 +4524,14 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static partial int git_refspec_rtransform(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             IntPtr refspec,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name
         );
 #endif
 
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4429,6 +4539,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern string git_refspec_string(IntPtr refSpec);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static partial string git_refspec_string(IntPtr refSpec);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -4441,7 +4558,7 @@ namespace LibGit2Sharp.Core
         internal static partial RefSpecDirection git_refspec_direction(IntPtr refSpec);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4449,8 +4566,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern string git_refspec_dst(IntPtr refSpec);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static partial string git_refspec_dst(IntPtr refSpec);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4458,6 +4582,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern string git_refspec_src(IntPtr refspec);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static partial string git_refspec_src(IntPtr refspec);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -4544,8 +4675,8 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_remote_connect(
             git_remote* remote,
             GitDirection direction,
-            ref GitRemoteCallbacks callbacks,
-            ref GitProxyOptions proxy_options,
+            [MarshalUsing(typeof(GitRemoteCallbacksMarshaller))] ref GitRemoteCallbacks callbacks,
+            [MarshalUsing(typeof(GitProxyOptionsMarshaller))] ref GitProxyOptions proxy_options,
             ref GitStrArray custom_headers
         );
 #endif
@@ -4685,7 +4816,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_remote_fetch(
             git_remote* remote,
             ref GitStrArray refspecs,
-            GitFetchOptions fetch_opts,
+            [MarshalUsing(typeof(GitFetchOptionsMarshaller))] GitFetchOptions fetch_opts,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string log_message
         );
 #endif
@@ -4768,7 +4899,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_remote_push(
             git_remote* remote,
             ref GitStrArray refSpecs,
-            GitPushOptions opts
+            [MarshalUsing(typeof(GitPushOptionsMarshaller))] GitPushOptions opts
         );
 #endif
 
@@ -4979,7 +5110,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4987,8 +5118,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_remote_name(git_remote* remote);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_remote_name(git_remote* remote);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -4996,8 +5134,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_remote_url(git_remote* remote);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_remote_url(git_remote* remote);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -5005,6 +5150,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_remote_pushurl(git_remote* remote);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_remote_pushurl(git_remote* remote);
+#endif
+
 
 #if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -5063,7 +5215,7 @@ namespace LibGit2Sharp.Core
             IntPtr data
         );
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int git_repository_discover(
             GitBuf buf,
@@ -5081,6 +5233,18 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath ceiling_dirs
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static partial int git_repository_discover(
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath start_path,
+            [MarshalAs(UnmanagedType.Bool)] bool across_fs,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath ceiling_dirs
+        );
+#endif
+
 
         //Todo
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -5144,7 +5308,7 @@ namespace LibGit2Sharp.Core
         internal static partial int git_repository_head_unborn(IntPtr repo);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_ident(
             [MarshalAs(
@@ -5161,6 +5325,17 @@ namespace LibGit2Sharp.Core
                 out string email,
             git_repository* repo
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_repository_ident(
+            [MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] out string name,
+            [MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] out string email,
+            git_repository* repo
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5179,7 +5354,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_init_ext(
             out git_repository* repository,
@@ -5191,6 +5366,17 @@ namespace LibGit2Sharp.Core
                 FilePath path,
             GitRepositoryInitOptions options
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_repository_init_ext(
+            out git_repository* repository,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path,
+            [MarshalUsing(typeof(GitRepositoryInitOptionsMarshaller))] GitRepositoryInitOptions options
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5260,7 +5446,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_repository_message(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_repository* repository
         );
 #endif
@@ -5293,7 +5479,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_open(
             out git_repository* repository,
@@ -5304,9 +5490,19 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath path
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_repository_open(
+            out git_repository* repository,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path
+        );
+#endif
 
 
-        //Todo
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_open_ext(
             out git_repository* repository,
@@ -5324,8 +5520,20 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath ceilingDirs
         );
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_repository_open_ext(
+            out git_repository* repository,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath path,
+            RepositoryOpenFlags flags,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath ceilingDirs
+        );
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -5333,6 +5541,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
         )]
         internal static extern unsafe FilePath git_repository_path(git_repository* repository);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxFilePathNoCleanupMarshaller))] internal static unsafe partial FilePath git_repository_path(git_repository* repository);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5397,7 +5612,7 @@ namespace LibGit2Sharp.Core
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_repository_set_workdir(
             git_repository* repository,
@@ -5409,6 +5624,17 @@ namespace LibGit2Sharp.Core
                 FilePath workdir,
             [MarshalAs(UnmanagedType.Bool)] bool update_gitlink
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_repository_set_workdir(
+            git_repository* repository,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath workdir,
+            [MarshalAs(UnmanagedType.Bool)] bool update_gitlink
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5423,7 +5649,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_repository_set_head_detached(
             git_repository* repo,
-            ref GitOid commitish
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid commitish
         );
 #endif
 
@@ -5477,7 +5703,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_repository_state(git_repository* repository);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -5485,8 +5711,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
         )]
         internal static extern unsafe FilePath git_repository_workdir(git_repository* repository);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxFilePathNoCleanupMarshaller))] internal static unsafe partial FilePath git_repository_workdir(git_repository* repository);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -5494,6 +5727,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler)
         )]
         internal static extern FilePath git_repository_workdir(IntPtr repository);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxFilePathNoCleanupMarshaller))] internal static partial FilePath git_repository_workdir(IntPtr repository);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5512,7 +5752,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             git_object* target,
             ResetMode reset_type,
-            ref GitCheckoutOpts opts
+            [MarshalUsing(typeof(GitCheckoutOptsMarshaller))] ref GitCheckoutOpts opts
         );
 #endif
 
@@ -5531,7 +5771,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_revert(
             git_repository* repo,
             git_object* commit,
-            GitRevertOpts opts
+            [MarshalUsing(typeof(GitRevertOptsMarshaller))] GitRevertOpts opts
         );
 #endif
 
@@ -5556,7 +5796,7 @@ namespace LibGit2Sharp.Core
             git_object* revert_commit,
             git_object* our_commit,
             uint mainline,
-            ref GitMergeOpts opts
+            [MarshalUsing(typeof(GitMergeOptsMarshaller))] ref GitMergeOpts opts
         );
 #endif
 
@@ -5610,7 +5850,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_revwalk_hide(
             git_revwalk* walker,
-            ref GitOid commit_id
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid commit_id
         );
 #endif
 
@@ -5639,7 +5879,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static unsafe partial int git_revwalk_next(out GitOid id, git_revwalk* walker);
+        internal static unsafe partial int git_revwalk_next([MarshalUsing(typeof(GitOidMarshaller))] out GitOid id, git_revwalk* walker);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -5650,7 +5890,7 @@ namespace LibGit2Sharp.Core
 
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-        internal static unsafe partial int git_revwalk_push(git_revwalk* walker, ref GitOid id);
+        internal static unsafe partial int git_revwalk_push(git_revwalk* walker, [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id);
 #endif
 
 #if NETFRAMEWORK //-- added by PDW
@@ -5801,7 +6041,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_stash_save(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_repository* repo,
             git_signature* stasher,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string message,
@@ -5865,7 +6105,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_stash_apply(
             git_repository* repo,
             UIntPtr index,
-            GitStashApplyOpts opts
+            [MarshalUsing(typeof(GitStashApplyOptsMarshaller))] GitStashApplyOpts opts
         );
 #endif
 
@@ -5884,11 +6124,11 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_stash_pop(
             git_repository* repo,
             UIntPtr index,
-            GitStashApplyOpts opts
+            [MarshalUsing(typeof(GitStashApplyOptsMarshaller))] GitStashApplyOpts opts
         );
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_status_file(
             out FileStatus statusflags,
@@ -5900,6 +6140,17 @@ namespace LibGit2Sharp.Core
             )]
                 FilePath filepath
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_status_file(
+            out FileStatus statusflags,
+            git_repository* repo,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath filepath
+        );
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -5916,7 +6167,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_status_list_new(
             out git_status_list* git_status_list,
             git_repository* repo,
-            GitStatusOptions options
+            [MarshalUsing(typeof(GitStatusOptionsMarshaller))] GitStatusOptions options
         );
 #endif
 
@@ -6012,7 +6263,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_submodule_resolve_url(
-            GitBuf buf,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf buf,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string url
         );
@@ -6078,7 +6329,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial void git_submodule_free(git_submodule* submodule);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -6086,8 +6337,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_submodule_path(git_submodule* submodule);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_submodule_path(git_submodule* submodule);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -6095,6 +6353,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_submodule_url(git_submodule* submodule);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_submodule_url(git_submodule* submodule);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -6181,7 +6446,7 @@ namespace LibGit2Sharp.Core
             [MarshalAs(UnmanagedType.Bool)] bool force
         );
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         internal static extern unsafe int git_submodule_status(
             out SubmoduleStatus status,
@@ -6194,6 +6459,18 @@ namespace LibGit2Sharp.Core
                 FilePath name,
             GitSubmoduleIgnore ignore
         );
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        internal static unsafe partial int git_submodule_status(
+            out SubmoduleStatus status,
+            git_repository* repo,
+            [MarshalUsing(typeof(StrictFilePathMarshaller))] FilePath name,
+            GitSubmoduleIgnore ignore
+        );
+#endif
+
 
         //Todo
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
@@ -6227,7 +6504,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_tag_annotation_create(
-            out GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid oid,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name,
             git_object* target,
@@ -6263,7 +6540,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_tag_create(
-            out GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid oid,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name,
             git_object* target,
@@ -6293,7 +6570,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_tag_create_lightweight(
-            out GitOid oid,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid oid,
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name,
             git_object* target,
@@ -6335,7 +6612,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_tag_list(out GitStrArray array, git_repository* repo);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -6343,8 +6620,15 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_tag_message(git_object* tag);
+#else
 
-        //Todo
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_tag_message(git_object* tag);
+#endif
+
+
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -6352,6 +6636,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_tag_name(git_object* tag);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_tag_name(git_object* tag);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -6644,7 +6935,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial git_oid* git_tree_entry_id(git_tree_entry* entry);
 #endif
 
-        //Todo
+#if NETFRAMEWORK
         [DllImport(libgit2, CallingConvention = CallingConvention.Cdecl)]
         [return: MarshalAs(
             UnmanagedType.CustomMarshaler,
@@ -6652,6 +6943,13 @@ namespace LibGit2Sharp.Core
             MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler)
         )]
         internal static extern unsafe string git_tree_entry_name(git_tree_entry* entry);
+#else
+
+        [LibraryImport(libgit2)]
+        [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+        [return: MarshalUsing(typeof(LaxUtf8NoCleanupMarshaller))] internal static unsafe partial string git_tree_entry_name(git_tree_entry* entry);
+#endif
+
 
 #if NETFRAMEWORK //-- added by PDW
 
@@ -6716,7 +7014,7 @@ namespace LibGit2Sharp.Core
             IntPtr entry_out,
             git_treebuilder* builder,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string treeentry_name,
-            ref GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] ref GitOid id,
             uint attributes
         );
 #endif
@@ -6734,7 +7032,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_treebuilder_write(
-            out GitOid id,
+            [MarshalUsing(typeof(GitOidMarshaller))] out GitOid id,
             git_treebuilder* bld
         );
 #endif
@@ -6776,7 +7074,7 @@ namespace LibGit2Sharp.Core
         internal static unsafe partial int git_cherrypick(
             git_repository* repo,
             git_object* commit,
-            GitCherryPickOptions options
+            [MarshalUsing(typeof(GitCherryPickOptionsMarshaller))] GitCherryPickOptions options
         );
 #endif
 
@@ -6801,7 +7099,7 @@ namespace LibGit2Sharp.Core
             git_object* cherrypick_commit,
             git_object* our_commit,
             uint mainline,
-            ref GitMergeOpts options
+            [MarshalUsing(typeof(GitMergeOptsMarshaller))] ref GitMergeOpts options
         );
 #endif
 
@@ -6918,7 +7216,7 @@ namespace LibGit2Sharp.Core
         [LibraryImport(libgit2)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_worktree_is_locked(
-            GitBuf reason,
+            [MarshalUsing(typeof(GitBufMarshaller))] GitBuf reason,
             git_worktree* worktree
         );
 #endif
@@ -6995,7 +7293,7 @@ namespace LibGit2Sharp.Core
             git_repository* repo,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string name,
             [MarshalUsing(typeof(StrictUtf8Marshaller))] string path,
-            git_worktree_add_options options
+            [MarshalUsing(typeof(GitWorktreeAddOptionsMarshaller))] git_worktree_add_options options
         );
 #endif
 
@@ -7013,7 +7311,7 @@ namespace LibGit2Sharp.Core
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
         internal static unsafe partial int git_worktree_prune(
             git_worktree* worktree,
-            git_worktree_prune_options options
+            [MarshalUsing(typeof(GitWorktreePruneOptionsMarshaller))] git_worktree_prune_options options
         );
 #endif
 

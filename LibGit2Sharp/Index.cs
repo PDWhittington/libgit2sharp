@@ -243,7 +243,11 @@ namespace LibGit2Sharp
 
         private unsafe void AddEntryToTheIndex(string path, ObjectId id, Mode mode)
         {
+#if NETFRAMEWORK
             IntPtr pathPtr = StrictFilePathMarshaler.FromManaged(path);
+#else
+            IntPtr pathPtr = StrictFilePathMarshaller.FromManaged(path);
+#endif
             var indexEntry = new git_index_entry
             {
                 mode = (uint)mode,

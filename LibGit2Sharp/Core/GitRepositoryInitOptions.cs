@@ -28,7 +28,11 @@ namespace LibGit2Sharp.Core
             {
                 Debug.Assert(!isBare);
 
+#if NETFRAMEWORK
                 opts.WorkDirPath = StrictFilePathMarshaler.FromManaged(workdirPath);
+#else
+                opts.WorkDirPath = StrictFilePathMarshaller.FromManaged(workdirPath);
+#endif
             }
 
             if (isBare)

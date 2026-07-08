@@ -166,7 +166,12 @@ namespace LibGit2Sharp
 
                         var stepInfo = new RebaseStepInfo(gitRebasestepInfo->type,
                                                           repository.Lookup<Commit>(ObjectId.BuildFromPtr(&gitRebasestepInfo->id)),
-                                                          LaxUtf8NoCleanupMarshaler.FromNative(gitRebasestepInfo->exec));
+#if NETFRAMEWORK
+                                                          LaxUtf8NoCleanupMarshaler.FromNative(gitRebasestepInfo->exec)
+#else
+                                                          LaxUtf8NoCleanupMarshaller.FromNative(gitRebasestepInfo->exec)
+#endif
+                                                          );
 
                         if (rebaseCommitResult.WasPatchAlreadyApplied)
                         {

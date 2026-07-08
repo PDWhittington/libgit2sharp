@@ -19,6 +19,7 @@ namespace LibGit2Sharp.Core
     ///                    MarshalCookie = UniqueId.UniqueIdentifier,
     ///                    MarshalTypeRef = typeof(LaxUtf8NoCleanupMarshaler))]
     /// </summary>
+#if NETFRAMEWORK
     internal class LaxUtf8NoCleanupMarshaler : LaxUtf8Marshaler
     {
         private static readonly LaxUtf8NoCleanupMarshaler staticInstance = new LaxUtf8NoCleanupMarshaler();
@@ -35,6 +36,37 @@ namespace LibGit2Sharp.Core
 
         #endregion
     }
+#else
+    [CustomMarshaller(typeof(string), MarshalMode.ManagedToUnmanagedOut, typeof(LaxUtf8NoCleanupMarshaller))]
+    [CustomMarshaller(typeof(string), MarshalMode.UnmanagedToManagedIn, typeof(LaxUtf8NoCleanupMarshaller))]
+    internal static unsafe class LaxUtf8NoCleanupMarshaller
+    {
+        public static string? ConvertToManaged(byte* unmanaged)
+        {
+            if (unmanaged == null)
+            {
+                return null;
+            }
+
+            return LaxUtf8Marshaler.FromNative((char*)unmanaged);
+        }
+
+        public static string FromNative(byte* pNativeData)
+        {
+            return ConvertToManaged(pNativeData);
+        }
+
+        public static string FromNative(char* pNativeData)
+        {
+            return LaxUtf8Marshaler.FromNative(pNativeData);
+        }
+
+        public static string FromNative(IntPtr pNativeData)
+        {
+            return LaxUtf8Marshaler.FromNative(pNativeData);
+        }
+    }
+#endif
 
     /// <summary>
     /// This marshaler is to be used for sending managed String instances to libgit2.

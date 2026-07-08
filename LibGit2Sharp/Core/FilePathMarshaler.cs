@@ -3,6 +3,10 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 
+#if !NETFRAMEWORK
+using System.Runtime.InteropServices.Marshalling;
+#endif
+
 namespace LibGit2Sharp.Core
 {
     /// <summary>
@@ -15,6 +19,7 @@ namespace LibGit2Sharp.Core
     ///                    MarshalCookie = UniqueId.UniqueIdentifier,
     ///                    MarshalTypeRef = typeof(LaxFilePathNoCleanupMarshaler))]
     /// </summary>
+#if NETFRAMEWORK
     internal class LaxFilePathNoCleanupMarshaler : LaxFilePathMarshaler
     {
         private static readonly LaxFilePathNoCleanupMarshaler staticInstance = new LaxFilePathNoCleanupMarshaler();
@@ -32,6 +37,21 @@ namespace LibGit2Sharp.Core
 
         #endregion
     }
+#else
+    [CustomMarshaller(typeof(FilePath), MarshalMode.ManagedToUnmanagedOut, typeof(LaxFilePathNoCleanupMarshaller))]
+    internal static unsafe class LaxFilePathNoCleanupMarshaller
+    {
+        public static FilePath? ConvertToManaged(byte* unmanaged)
+        {
+            if (unmanaged == null)
+            {
+                return null;
+            }
+
+            return LaxFilePathMarshaler.FromNative((char*)unmanaged);
+        }
+    }
+#endif
 
     /// <summary>
     /// This marshaler is to be used for sending managed FilePath instances to libgit2.
@@ -91,9 +111,28 @@ namespace LibGit2Sharp.Core
         }
     }
 #else
-    internal static class StrictFilePathMarshaler
+    [CustomMarshaller(typeof(FilePath), MarshalMode.ManagedToUnmanagedIn, typeof(StrictFilePathMarshaller))]
+    internal static unsafe class StrictFilePathMarshaller
     {
         private static readonly UTF8Encoding Encoding = new UTF8Encoding(false, true);
+
+        public static byte* ConvertToUnmanaged(FilePath? managed)
+        {
+            if (managed is null)
+            {
+                return null;
+            }
+
+            return (byte*)EncodingMarshaler.FromManaged(Encoding, managed.Posix).ToPointer();
+        }
+
+        public static void Free(byte* unmanaged)
+        {
+            if (unmanaged != null)
+            {
+                EncodingMarshaler.Cleanup(new IntPtr(unmanaged));
+            }
+        }
 
         public static IntPtr FromManaged(FilePath filePath)
         {
