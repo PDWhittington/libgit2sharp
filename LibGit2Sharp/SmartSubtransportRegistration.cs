@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using LibGit2Sharp.Core;
@@ -11,7 +12,11 @@ namespace LibGit2Sharp
     /// under a particular scheme (eg "http").
     /// </summary>
     /// <typeparam name="T">The type of SmartSubtransport to register</typeparam>
+#if NET
+    public sealed class SmartSubtransportRegistration<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T> : SmartSubtransportRegistrationData
+#else
     public sealed class SmartSubtransportRegistration<T> : SmartSubtransportRegistrationData
+#endif
         where T : SmartSubtransport, new()
     {
         /// <summary>
@@ -33,8 +38,8 @@ namespace LibGit2Sharp
             registration.SubtransportCallback = Marshal.GetFunctionPointerForDelegate(EntryPoints.SubtransportCallback);
             registration.Rpc = typeof(RpcSmartSubtransport).IsAssignableFrom(typeof(T)) ? (uint)1 : (uint)0;
 
-            var registrationPointer = Marshal.AllocHGlobal(Marshal.SizeOf(registration));
-            Marshal.StructureToPtr(registration, registrationPointer, false);
+            var registrationPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitSmartSubtransportRegistration>());
+            Marshal.StructureToPtr<GitSmartSubtransportRegistration>(registration, registrationPointer, false);
 
             return registrationPointer;
         }

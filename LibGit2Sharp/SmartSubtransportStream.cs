@@ -92,8 +92,8 @@ namespace LibGit2Sharp
                     nativeTransportStream.Free = EntryPoints.FreeCallback;
 
                     nativeTransportStream.GCHandle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
-                    nativeStreamPointer = Marshal.AllocHGlobal(Marshal.SizeOf(nativeTransportStream));
-                    Marshal.StructureToPtr(nativeTransportStream, nativeStreamPointer, false);
+                    nativeStreamPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitSmartSubtransportStream>());
+                    Marshal.StructureToPtr<GitSmartSubtransportStream>(nativeTransportStream, nativeStreamPointer, false);
                 }
 
                 return nativeStreamPointer;

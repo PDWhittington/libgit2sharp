@@ -1,9 +1,14 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace LibGit2Sharp.Core
 {
+#if NET
+    internal class ArrayMarshaler<[DynamicallyAccessedMembers(InteropStructureMarshaller.MarshalledMembers)] T> : IDisposable
+#else
     internal class ArrayMarshaler<T> : IDisposable
+#endif
     {
         private readonly IntPtr[] ptrs;
 
@@ -15,7 +20,7 @@ namespace LibGit2Sharp.Core
             {
                 IntPtr ptr = Marshal.AllocHGlobal(Marshal.SizeOf<T>());
                 ptrs[i] = ptr;
-                Marshal.StructureToPtr(objs[i], ptr, false);
+                Marshal.StructureToPtr<T>(objs[i], ptr, false);
             }
         }
 

@@ -105,8 +105,8 @@ namespace LibGit2Sharp
                     }
 
                     nativeBackendStream.GCHandle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
-                    nativeBackendStreamPointer = Marshal.AllocHGlobal(Marshal.SizeOf(nativeBackendStream));
-                    Marshal.StructureToPtr(nativeBackendStream, nativeBackendStreamPointer, false);
+                    nativeBackendStreamPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitOdbBackendStream>());
+                    Marshal.StructureToPtr<GitOdbBackendStream>(nativeBackendStream, nativeBackendStreamPointer, false);
                 }
 
                 return nativeBackendStreamPointer;

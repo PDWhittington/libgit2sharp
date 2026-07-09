@@ -23,7 +23,7 @@ namespace LibGit2Sharp.Core
 
             int size = Marshal.SizeOf<git_blame_options>();
             byte* native = (byte*)Marshal.AllocHGlobal(size).ToPointer();
-            Marshal.StructureToPtr(managed, (IntPtr)native, fDeleteOld: false);
+            Marshal.StructureToPtr<git_blame_options>(managed, (IntPtr)native, fDeleteOld: false);
             return native;
         }
 
@@ -35,7 +35,7 @@ namespace LibGit2Sharp.Core
             }
 
             var native = (IntPtr)unmanaged;
-            Marshal.DestroyStructure(native, typeof(git_blame_options));
+            Marshal.DestroyStructure<git_blame_options>(native);
             Marshal.FreeHGlobal(native);
         }
     }

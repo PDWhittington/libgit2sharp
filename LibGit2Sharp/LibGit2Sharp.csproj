@@ -26,12 +26,29 @@
 
   <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="LibGit2Sharp.NativeBinaries" Version="[2.0.324]" PrivateAssets="none" />
     <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <!--
+      Embed the descriptor in the assembly so PublishTrimmed / PublishAot consumers
+      (project reference or NuGet) keep interop layout metadata. The trimmer loads
+      resources named ILLink.Descriptors.xml from each linked assembly.
+    -->
+    <EmbeddedResource Include="ILLink.Descriptors.Library.xml">
+      <LogicalName>ILLink.Descriptors.xml</LogicalName>
+    </EmbeddedResource>
+    <!-- Also expose as a root descriptor for project-reference publishes. -->
+    <TrimmerRootDescriptor Include="ILLink.Descriptors.Library.xml" />
   </ItemGroup>
 
   <ItemGroup>

@@ -32,8 +32,8 @@ namespace LibGit2Sharp
             Priority = priority;
 
             // marshal the git_filter strucutre into native memory
-            FilterPointer = Marshal.AllocHGlobal(Marshal.SizeOf(filter.GitFilter));
-            Marshal.StructureToPtr(filter.GitFilter, FilterPointer, false);
+            FilterPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitFilter>());
+            Marshal.StructureToPtr<GitFilter>(filter.GitFilter, FilterPointer, false);
 
             // register the filter with the native libary
             Proxy.git_filter_register(filter.Name, FilterPointer, priority);

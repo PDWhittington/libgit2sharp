@@ -257,8 +257,8 @@ namespace LibGit2Sharp
                 state.thisStream.write = StreamWriteCallback;
                 state.thisStream.free = StreamFreeCallback;
 
-                state.thisPtr = Marshal.AllocHGlobal(Marshal.SizeOf(state.thisStream));
-                Marshal.StructureToPtr(state.thisStream, state.thisPtr, false);
+                state.thisPtr = Marshal.AllocHGlobal(Marshal.SizeOf<GitWriteStream>());
+                Marshal.StructureToPtr<GitWriteStream>(state.thisStream, state.thisPtr, false);
 
                 state.nextPtr = git_writestream_next;
                 state.nextStream = Marshal.PtrToStructure<GitWriteStream>(state.nextPtr);

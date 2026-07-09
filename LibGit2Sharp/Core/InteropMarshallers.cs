@@ -163,19 +163,42 @@ namespace LibGit2Sharp.Core
             InMarshaller<GitMergeOpts>.Free(unmanaged);
     }
 
+    /// <summary>
+    /// Marshaller for <see cref="GitOid"/>. Uses the blittable <see cref="git_oid"/>
+    /// representation so PublishAot does not depend on runtime ByValArray marshalling.
+    /// </summary>
     [CustomMarshaller(typeof(GitOid), MarshalMode.ManagedToUnmanagedIn, typeof(GitOidMarshaller))]
     [CustomMarshaller(typeof(GitOid), MarshalMode.ManagedToUnmanagedRef, typeof(GitOidMarshaller))]
     [CustomMarshaller(typeof(GitOid), MarshalMode.ManagedToUnmanagedOut, typeof(GitOidMarshaller))]
     internal static unsafe class GitOidMarshaller
     {
-        public static byte* ConvertToUnmanaged(GitOid managed) =>
-            InMarshaller<GitOid>.ConvertToUnmanaged(managed);
+        public static git_oid ConvertToUnmanaged(GitOid managed)
+        {
+            git_oid native = default;
+            if (managed.Id is null)
+            {
+                return native;
+            }
 
-        public static GitOid ConvertToManaged(byte* unmanaged) =>
-            RefMarshaller<GitOid>.ConvertToManaged(unmanaged);
+            int length = managed.Id.Length < git_oid.Size ? managed.Id.Length : git_oid.Size;
+            for (int i = 0; i < length; i++)
+            {
+                native.Id[i] = managed.Id[i];
+            }
 
-        public static void Free(byte* unmanaged) =>
-            InMarshaller<GitOid>.Free(unmanaged);
+            return native;
+        }
+
+        public static GitOid ConvertToManaged(git_oid unmanaged)
+        {
+            var id = new byte[git_oid.Size];
+            for (int i = 0; i < git_oid.Size; i++)
+            {
+                id[i] = unmanaged.Id[i];
+            }
+
+            return new GitOid { Id = id };
+        }
     }
 
     [CustomMarshaller(typeof(GitProxyOptions), MarshalMode.ManagedToUnmanagedIn, typeof(GitProxyOptionsMarshaller))]

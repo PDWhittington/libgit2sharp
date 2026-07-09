@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Preserve layout metadata for types that are marshalled to/from native code via
+  Marshal.StructureToPtr / PtrToStructure / SizeOf / custom LibraryImport marshallers.
+  Without this, PublishTrimmed / PublishAot consumers can drop fields (including
+  callback function pointers) and crash in native interop.
+-->
+<linker>
+  <assembly fullname="LibGit2Sharp">
+    <!-- Callback / vtable types written with StructureToPtr -->
+    <type fullname="LibGit2Sharp.Core.GitFilter" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitWriteStream" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitOdbBackend" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitOdbBackendStream" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitSmartSubtransport" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitSmartSubtransportStream" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitSmartSubtransportRegistration" preserve="fields" />
+
+    <!-- Options / buffers used by LibraryImport custom marshallers and StructureToPtr -->
+    <type fullname="LibGit2Sharp.Core.GitRepositoryInitOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitCheckoutOpts" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitCherryPickOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitCloneOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitDiffFindOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitDiffOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitDescribeFormatOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitDescribeOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitFetchOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitMergeOpts" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitOid" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitProxyOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitPushOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitRebaseOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitRemoteCallbacks" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitRevertOpts" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitStashApplyOpts" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitStatusOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.Handles.GitBuf" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_worktree_add_options" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_worktree_prune_options" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_blame_options" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_certificate_x509" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_certificate_ssh" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.git_certificate" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitTransferProgress" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitSubmoduleUpdateOptions" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitStrArray" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitCredential" preserve="fields" />
+    <type fullname="LibGit2Sharp.Core.GitIndexTime" preserve="fields" />
+  </assembly>
+</linker>

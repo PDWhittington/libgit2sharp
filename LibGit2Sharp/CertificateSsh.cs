@@ -88,8 +88,8 @@ namespace LibGit2Sharp
                 }
             }
 
-            var ptr = Marshal.AllocHGlobal(Marshal.SizeOf(gitCert));
-            Marshal.StructureToPtr(gitCert, ptr, false);
+            var ptr = Marshal.AllocHGlobal(Marshal.SizeOf<git_certificate_ssh>());
+            Marshal.StructureToPtr<git_certificate_ssh>(gitCert, ptr, false);
 
             return ptr;
         }

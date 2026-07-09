@@ -200,8 +200,8 @@ namespace LibGit2Sharp
                     nativeTransport.Free = EntryPoints.FreeCallback;
 
                     nativeTransport.GCHandle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
-                    nativeSubtransportPointer = Marshal.AllocHGlobal(Marshal.SizeOf(nativeTransport));
-                    Marshal.StructureToPtr(nativeTransport, nativeSubtransportPointer, false);
+                    nativeSubtransportPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitSmartSubtransport>());
+                    Marshal.StructureToPtr<GitSmartSubtransport>(nativeTransport, nativeSubtransportPointer, false);
                 }
 
                 return nativeSubtransportPointer;

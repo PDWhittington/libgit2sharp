@@ -30,8 +30,19 @@ jobs:
           name: NuGet packages
           path: artifacts/package/
           retention-days: 7
-      - name: Verify trimming compatibility
-        run: dotnet publish TrimmingTestApp
+      - name: Install Native AOT prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang zlib1g-dev
+      - name: Verify trimming / AOT / self-contained compatibility
+        run: |
+          dotnet publish TrimmingTestApp --configuration Release
+          published="$(find artifacts/publish/TrimmingTestApp -type f -name TrimmingTestApp -perm -111 | head -n 1)"
+          if [ -z "$published" ]; then
+            echo "Published TrimmingTestApp binary not found"
+            exit 1
+          fi
+          "$published"
   test:
     name: Test / ${{ matrix.os }} / ${{ matrix.arch }} / ${{ matrix.tfm }}
     runs-on: ${{ matrix.os }}

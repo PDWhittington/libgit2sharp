@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -86,7 +87,11 @@ namespace LibGit2Sharp
         /// </summary>
         /// <typeparam name="T">The type of SmartSubtransport to register</typeparam>
         /// <param name="scheme">The scheme (eg "http" or "gopher") to register</param>
+#if NET
+        public static SmartSubtransportRegistration<T> RegisterSmartSubtransport<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(string scheme)
+#else
         public static SmartSubtransportRegistration<T> RegisterSmartSubtransport<T>(string scheme)
+#endif
             where T : SmartSubtransport, new()
         {
             Ensure.ArgumentNotNull(scheme, "scheme");
@@ -114,7 +119,11 @@ namespace LibGit2Sharp
         /// </summary>
         /// <typeparam name="T">The type of SmartSubtransport to register</typeparam>
         /// <param name="registration">The previous registration</param>
+#if NET
+        public static void UnregisterSmartSubtransport<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] T>(SmartSubtransportRegistration<T> registration)
+#else
         public static void UnregisterSmartSubtransport<T>(SmartSubtransportRegistration<T> registration)
+#endif
             where T : SmartSubtransport, new()
         {
             Ensure.ArgumentNotNull(registration, "registration");

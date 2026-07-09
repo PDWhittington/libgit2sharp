@@ -205,8 +205,8 @@ namespace LibGit2Sharp
                     }
 
                     nativeBackend.GCHandle = GCHandle.ToIntPtr(GCHandle.Alloc(this));
-                    nativeBackendPointer = Marshal.AllocHGlobal(Marshal.SizeOf(nativeBackend));
-                    Marshal.StructureToPtr(nativeBackend, nativeBackendPointer, false);
+                    nativeBackendPointer = Marshal.AllocHGlobal(Marshal.SizeOf<GitOdbBackend>());
+                    Marshal.StructureToPtr<GitOdbBackend>(nativeBackend, nativeBackendPointer, false);
                 }
 
                 return nativeBackendPointer;

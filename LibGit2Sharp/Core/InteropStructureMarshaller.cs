@@ -11,16 +11,22 @@ namespace LibGit2Sharp.Core
     /// </summary>
     internal static unsafe class InteropStructureMarshaller
     {
+        /// <summary>
+        /// Members required by Marshal.SizeOf&lt;T&gt;, Marshal.StructureToPtr&lt;T&gt;,
+        /// Marshal.PtrToStructure&lt;T&gt; and Marshal.DestroyStructure&lt;T&gt;.
+        /// </summary>
         internal const DynamicallyAccessedMemberTypes MarshalledMembers =
             DynamicallyAccessedMemberTypes.PublicConstructors |
-            DynamicallyAccessedMemberTypes.NonPublicConstructors;
+            DynamicallyAccessedMemberTypes.NonPublicConstructors |
+            DynamicallyAccessedMemberTypes.PublicFields |
+            DynamicallyAccessedMemberTypes.NonPublicFields;
 
         public static byte* ConvertToUnmanaged<[DynamicallyAccessedMembers(MarshalledMembers)] T>(T managed)
             where T : notnull
         {
             int size = Marshal.SizeOf<T>();
             byte* native = (byte*)Marshal.AllocHGlobal(size).ToPointer();
-            Marshal.StructureToPtr(managed, (IntPtr)native, fDeleteOld: false);
+            Marshal.StructureToPtr<T>(managed, (IntPtr)native, fDeleteOld: false);
             return native;
         }
 
@@ -38,7 +44,7 @@ namespace LibGit2Sharp.Core
         public static T ConvertToManaged<[DynamicallyAccessedMembers(MarshalledMembers)] T>(byte* unmanaged)
             where T : notnull
         {
-            return Marshal.PtrToStructure<T>((IntPtr)unmanaged);
+            return Marshal.PtrToStructure<T>((IntPtr)unmanaged)!;
         }
 
         public static void Free<[DynamicallyAccessedMembers(MarshalledMembers)] T>(byte* unmanaged)
@@ -50,7 +56,7 @@ namespace LibGit2Sharp.Core
             }
 
             var native = (IntPtr)unmanaged;
-            Marshal.DestroyStructure(native, typeof(T));
+            Marshal.DestroyStructure<T>(native);
             Marshal.FreeHGlobal(native);
         }
     }
