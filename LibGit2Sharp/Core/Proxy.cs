@@ -504,7 +504,9 @@ namespace LibGit2Sharp.Core
 
         public static unsafe ConfigurationEntry<T> git_config_get_entry<T>(ConfigurationHandle config, string key)
         {
-            if (!configurationParser.ContainsKey(typeof(T)))
+            var configurationParser = GetConfigurationParser(typeof(T));
+
+            if (configurationParser == null)
             {
                 throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "Generic Argument of type '{0}' is not supported.", typeof(T).FullName));
             }
@@ -520,7 +522,7 @@ namespace LibGit2Sharp.Core
 
                 Ensure.ZeroResult(res);
                 return new ConfigurationEntry<T>(LaxUtf8Marshaler.FromNative(entry->namePtr),
-                    (T)configurationParser[typeof(T)](LaxUtf8Marshaler.FromNative(entry->valuePtr)),
+                    (T)configurationParser(LaxUtf8Marshaler.FromNative(entry->valuePtr)),
                     (ConfigurationLevel)entry->level);
             }
             finally
@@ -3858,13 +3860,25 @@ namespace LibGit2Sharp.Core
             }
         }
 
-        private static readonly IDictionary<Type, Func<string, object>> configurationParser = new Dictionary<Type, Func<string, object>>
+        // private static readonly IDictionary<Type, Func<string, object>> configurationParser = new Dictionary<Type, Func<string, object>>
+        // {
+        //     { typeof(int), value => git_config_parse_int32(value) },
+        //     { typeof(long), value => git_config_parse_int64(value) },
+        //     { typeof(bool), value => git_config_parse_bool(value) },
+        //     { typeof(string), value => value },
+        // };
+
+        private static Func<string, object> GetConfigurationParser(Type type) // = new Dictionary<Type, Func<string, object>>
         {
-            { typeof(int), value => git_config_parse_int32(value) },
-            { typeof(long), value => git_config_parse_int64(value) },
-            { typeof(bool), value => git_config_parse_bool(value) },
-            { typeof(string), value => value },
-        };
+            switch (type)
+            {
+                case var t when t == typeof(int): return value => git_config_parse_int32(value);
+                case var t when t == typeof(long): return value => git_config_parse_int64(value);
+                case var t when t == typeof(bool): return value => git_config_parse_bool(value);
+                case var t when t == typeof(string): return value => value;
+                default: return null;
+            }
+        }
 
         /// <summary>
         /// Helper method for consistent conversion of return value on

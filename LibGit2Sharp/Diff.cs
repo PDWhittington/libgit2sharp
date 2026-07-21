@@ -90,35 +90,58 @@ namespace LibGit2Sharp
         {
             this.repo = repo;
         }
+//TODO: Get rid of dictionary
+//         private static readonly IDictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>> HandleRetrieverDispatcher = BuildHandleRetrieverDispatcher();
+//
+// //TODO: Get rid of dictionary
+//         private static IDictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>> BuildHandleRetrieverDispatcher()
+//         {
+//             return new Dictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>>
+//                {
+//                    { DiffTargets.Index, IndexToTree },
+//                    { DiffTargets.WorkingDirectory, WorkdirToTree },
+//                    { DiffTargets.Index | DiffTargets.WorkingDirectory, WorkdirAndIndexToTree },
+//                };
+//         }
 
-        private static readonly IDictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>> HandleRetrieverDispatcher = BuildHandleRetrieverDispatcher();
-
-        private static IDictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>> BuildHandleRetrieverDispatcher()
+        private static Func<Repository, TreeComparisonHandleRetriever> GetHandleRetrieverDispatcher(DiffTargets diffTargets)
         {
-            return new Dictionary<DiffTargets, Func<Repository, TreeComparisonHandleRetriever>>
-                       {
-                           { DiffTargets.Index, IndexToTree },
-                           { DiffTargets.WorkingDirectory, WorkdirToTree },
-                           { DiffTargets.Index | DiffTargets.WorkingDirectory, WorkdirAndIndexToTree },
-                       };
+            switch (diffTargets)
+            {
+                case DiffTargets.Index: return IndexToTree;
+                case DiffTargets.WorkingDirectory: return WorkdirToTree;
+                case DiffTargets.Index | DiffTargets.WorkingDirectory: return WorkdirAndIndexToTree;
+                default: return null;
+            }
         }
 
-        private static readonly IDictionary<Type, Func<DiffHandle, object>> ChangesBuilders = new Dictionary<Type, Func<DiffHandle, object>>
-        {
-            { typeof(Patch), diff => new Patch(diff) },
-            { typeof(TreeChanges), diff => new TreeChanges(diff) },
-            { typeof(PatchStats), diff => new PatchStats(diff) },
-        };
+        // //TODO: Get rid of dictionary
+        // private static readonly IDictionary<Type, Func<DiffHandle, object>> ChangesBuilders = new Dictionary<Type, Func<DiffHandle, object>>
+        // {
+        //     { typeof(Patch), diff => new Patch(diff) },
+        //     { typeof(TreeChanges), diff => new TreeChanges(diff) },
+        //     { typeof(PatchStats), diff => new PatchStats(diff) },
+        // };
 
+        private static Func<DiffHandle, object> GetChangesBuilder(Type type) // = new Dictionary<Type, Func<DiffHandle, object>>
+        {
+            switch (type)
+            {
+                case var t when t == typeof(Patch): return diff => new Patch(diff);
+                case var t when t == typeof(TreeChanges): return diff => new TreeChanges(diff);
+                case var t when t == typeof(PatchStats): return diff => new PatchStats(diff);
+                default: return null;
+            }
+        }
 
         private static T BuildDiffResult<T>(DiffHandle diff) where T : class, IDiffResult
         {
-            Func<DiffHandle, object> builder;
+            var builder = GetChangesBuilder(typeof(T));
 
-            if (!ChangesBuilders.TryGetValue(typeof(T), out builder))
+            if (builder == null)
             {
-                throw new LibGit2SharpException("User-defined types passed to Compare are not supported. Supported values are: {0}",
-                    string.Join(", ", ChangesBuilders.Keys.Select(x => x.Name)));
+                throw new LibGit2SharpException("User-defined types passed to Compare are not supported. " +
+                                                "Supported values are: Patch, TreeChanges, PatchStats");
             }
 
             return (T)builder(diff);
@@ -337,7 +360,11 @@ namespace LibGit2Sharp
         public virtual T Compare<T>(Tree oldTree, DiffTargets diffTargets, IEnumerable<string> paths,
             ExplicitPathsOptions explicitPathsOptions, CompareOptions compareOptions) where T : class, IDiffResult
         {
-            var comparer = HandleRetrieverDispatcher[diffTargets](repo);
+            var dispatcher = GetHandleRetrieverDispatcher(diffTargets);
+
+            if (dispatcher == null) throw new Exception("dispatcher not found");
+
+            var comparer = dispatcher(repo);
             ObjectId oldTreeId = oldTree != null ? oldTree.Id : null;
 
             DiffModifiers diffOptions = diffTargets.HasFlag(DiffTargets.WorkingDirectory)

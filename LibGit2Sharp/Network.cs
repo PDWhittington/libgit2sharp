@@ -335,6 +335,8 @@ namespace LibGit2Sharp
             {
                 using (var remote = repository.Network.Remotes.RemoteForName(branch.RemoteName))
                 {
+                    Console.WriteLine($"Line 338: Pushing {branch.RemoteName}");
+
                     Push(remote, string.Format(
                         CultureInfo.InvariantCulture,
                         "{0}:{1}", branch.CanonicalName, branch.UpstreamBranchCanonicalName), pushOptions);

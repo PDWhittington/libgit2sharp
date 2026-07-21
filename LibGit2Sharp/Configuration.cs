@@ -639,12 +639,14 @@ namespace LibGit2Sharp
 
             using (ConfigurationHandle h = RetrieveConfigurationHandle(level, true, configHandle))
             {
-                if (!configurationTypedUpdater.ContainsKey(typeof(T)))
+                var updater = GetConfigurationTypedUpdater(typeof(T));
+
+                if (updater is null)
                 {
                     throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "Generic Argument of type '{0}' is not supported.", typeof(T).FullName));
                 }
 
-                configurationTypedUpdater[typeof(T)](key, value, h);
+                updater(key, value, h);
             }
         }
 
@@ -744,13 +746,26 @@ namespace LibGit2Sharp
             return (key, val, handle) => setter(handle, key, (T)val);
         }
 
-        private readonly static IDictionary<Type, Action<string, object, ConfigurationHandle>> configurationTypedUpdater = new Dictionary<Type, Action<string, object, ConfigurationHandle>>
+        // //TODO: Get rid of dictionary
+        // private readonly static IDictionary<Type, Action<string, object, ConfigurationHandle>> configurationTypedUpdater = new Dictionary<Type, Action<string, object, ConfigurationHandle>>
+        // {
+        //     { typeof(int), GetUpdater<int>(Proxy.git_config_set_int32) },
+        //     { typeof(long), GetUpdater<long>(Proxy.git_config_set_int64) },
+        //     { typeof(bool), GetUpdater<bool>(Proxy.git_config_set_bool) },
+        //     { typeof(string), GetUpdater<string>(Proxy.git_config_set_string) },
+        // };
+
+        private static Action<string, object, ConfigurationHandle> GetConfigurationTypedUpdater(Type type) // = new Dictionary<Type, Action<string, object, ConfigurationHandle>>
         {
-            { typeof(int), GetUpdater<int>(Proxy.git_config_set_int32) },
-            { typeof(long), GetUpdater<long>(Proxy.git_config_set_int64) },
-            { typeof(bool), GetUpdater<bool>(Proxy.git_config_set_bool) },
-            { typeof(string), GetUpdater<string>(Proxy.git_config_set_string) },
-        };
+            switch (type)
+            {
+                case var t when t == typeof(int): return GetUpdater<int>(Proxy.git_config_set_int32);
+                case var t when t == typeof(long): return GetUpdater<long>(Proxy.git_config_set_int64);
+                case var t when  t == typeof(bool): return GetUpdater<bool>(Proxy.git_config_set_bool);
+                case var t when t == typeof(string): return GetUpdater<string>(Proxy.git_config_set_string);
+                default: return null;
+            }
+        }
 
         /// <summary>
         /// Returns an enumerator that iterates through the configuration entries.
